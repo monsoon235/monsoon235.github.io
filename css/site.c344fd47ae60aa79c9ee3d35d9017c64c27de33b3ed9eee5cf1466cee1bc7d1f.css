@@ -150,6 +150,15 @@
   }
 
   :where(p, li, blockquote, figcaption, dd) { text-wrap: pretty; }
+
+  /* Chinese next to Latin letters and digits. The space between them comes from
+     the Latin font and looks cramped beside full-width glyphs, so Chinese text
+     gets a little more word spacing; where the source has no space at all, the
+     browser adds a small gap itself. Code keeps its exact column widths. */
+  html { text-autospace: normal; }
+  :where(html, [lang]):lang(zh) { word-spacing: 0.06em; }
+  :where([lang]):lang(en) { word-spacing: normal; }
+  pre, code, kbd, samp { word-spacing: normal; text-autospace: no-autospace; }
   :where(p) { margin: 0; }
   :where(ul, ol)[role="list"] { margin: 0; padding: 0; list-style: none; }
 
@@ -410,6 +419,11 @@
     margin-inline: auto;
     padding-block-start: 1.5rem;
     border-block-start: 1px solid var(--line);
+  }
+  .footer-ai {
+    max-inline-size: 46rem;
+    text-wrap: balance;
+    & .icon { margin-inline-end: 0.4rem; vertical-align: -0.15em; }
   }
   .footer-links {
     display: flex;
@@ -789,6 +803,19 @@
     & li { display: inline-flex; align-items: center; gap: 0.35rem; }
   }
   .post-head-extra { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; }
+  /* Shown where a page stands in for a missing translation. */
+  .untranslated {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    inline-size: fit-content;
+    padding: 0.55rem 0.9rem;
+    border-radius: var(--radius-m);
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
+    font-size: var(--step--1);
+    & .icon { flex: none; margin-block-start: 0.25em; }
+  }
   .translation {
     display: inline-flex;
     align-items: center;
