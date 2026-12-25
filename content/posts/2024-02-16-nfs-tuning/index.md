@@ -11,7 +11,7 @@ tags:
 
 ## Introduction
 
-This article is a guide to NFS performance tuning over a 10 Gbps network in production scenarios, which I have distilled from practice. It focuses in particular on optimizing the reading and writing of **Lots of Small Files** (LOSF).
+This is an NFS performance tuning guide for 10 Gbps networks in production, distilled from my own practice, with a particular focus on reading and writing **Lots of Small Files** (LOSF).
 
 ## Tuning
 
@@ -19,23 +19,23 @@ This article is a guide to NFS performance tuning over a 10 Gbps network in prod
 
 On the network hardware side, both **bandwidth** and **latency** matter.
 
-To guarantee NFS performance, a high-bandwidth network is necessary. 10 Gbps is the baseline requirement for production scenarios; faster InfiniBand or RoCE networks can be chosen according to your needs and budget.
+Good NFS performance requires a high-bandwidth network. 10 Gbps is the baseline for production; whether to go further with InfiniBand or RoCE depends on your needs and your budget.
 
-For the **Lots of Small Files** (LOSF) scenario, **latency is more important than bandwidth**. Many tuning tutorials overlook this and focus only on sequential read/write performance; even when they test 4K random read/write, they use the **wrong testing method** (the correct method is given below).
+For **Lots of Small Files** (LOSF) workloads, **latency matters more than bandwidth**. Many tuning guides miss this and look only at sequential throughput, and even those that do test 4K random I/O use the **wrong testing method** (the right one is below).
 
-The importance of latency lies in the fact that if a program's access to small files is **intrinsically serialized**, **latency determines the upper bound of serialized IOPS**. A latency of 0.1 ms caps serialized IOPS at 10k, while a latency of 1 ms corresponds to a cap of 1k.
+Latency matters because when a program's access to small files is **intrinsically serialized**, **latency sets the ceiling on serialized IOPS**. At 0.1 ms that ceiling is 10k IOPS; at 1 ms it is 1k.
 
-Intrinsically serialized access scenarios are very common. For example, when the home directory is placed on NFS, the loading of oh-my-zsh and the loading of Python packages are both intrinsically serialized. A 1 ms network latency makes these programs unacceptably slow (e.g., executing `import torch` takes more than 30s).
+This kind of access is everywhere. Put a home directory on NFS and both oh-my-zsh startup and Python package imports are serialized this way. At 1 ms of network latency they become unbearably slow (`import torch` alone takes more than 30s).
 
-Using a decent enterprise-grade switch and a properly configured network topology can minimize latency as much as possible. At the same time, the quality of optical modules and optical-to-electrical port modules can also have a huge impact on latency (the Chinet (中科光电) optical-to-electrical port module I originally used introduced an extra 0.1 ms of latency, causing IOPS to drop by 2/3).
+A decent enterprise-grade switch and a properly planned network topology keep latency as low as it can go. The quality of optical transceivers and optical-to-copper modules matters too, sometimes enormously: the Zhongke Guangdian (中科光电) optical-to-copper module I started with added 0.1 ms of latency and cost me two thirds of my IOPS.
 
-It should be noted that although RDMA can theoretically reduce latency, in actual testing I found that the difference in serialized IOPS between 10 Gbps Ethernet and 100 Gbps InfiniBand is not large; when the budget is limited, using only Ethernet is sufficient.
+RDMA should cut latency in theory, but in my own tests serialized IOPS over 10 Gbps Ethernet and over 100 Gbps InfiniBand came out close enough that plain Ethernet is fine when the budget is tight.
 
 TODO: jumbo frames
 
 ### Linux Kernel
 
-The kernel network parameters need to be adjusted to suit a high-speed network:
+The kernel's network parameters need some tuning for a high-speed network:
 
 ```ini
 # Ref: https://gist.github.com/mizanRahman/40ba603759bfb5153189ccdc9dbbd1e4
@@ -59,57 +59,57 @@ net.ipv4.tcp_congestion_control = bbr
 net.core.default_qdisc = cake
 ```
 
-This set of settings needs to be applied on both the server and the client; it can be written into `/etc/sysctl.conf` to make it persistent.
+Apply these settings on both the server and the client. Writing them into `/etc/sysctl.conf` makes them persistent.
 
 ### Server Side
 
-The number of NFS server threads can be set as large as possible; it can improve performance when the server load is relatively high, and I simply set it to the number of threads on the server. Modify `/etc/nfs.conf`:
+The NFS server's thread count can be set generously; a higher count helps when the server is under heavy load. I just set it to the number of hardware threads on the machine. Modify `/etc/nfs.conf`:
 
 ```ini
 [nfsd]
 threads=128
 ```
 
-The following NFS server parameters need to be adjusted:
+The following NFS server options are worth adjusting:
 
-- `async`: treats synchronous I/O operations as asynchronous. For workloads dominated by synchronous reads/writes this can greatly improve performance, but it may cause data loss when the server crashes; it is not recommended when there are extremely high requirements for data integrity;
-- `no_subtree_check`: has no major impact on performance, but in some cases it can improve reliability (with a slight security risk at the same time). See [1].
+- `async`: treat synchronous I/O as asynchronous. For workloads dominated by synchronous reads and writes this is a big win, but a server crash can lose data, so avoid it when data integrity is critical;
+- `no_subtree_check`: barely affects performance, but in some cases it improves reliability, at the cost of a slight security risk. See [1].
 
 ### Client Side
 
-When there is no special reason, you should use the latest NFSv4.2 by default. When NFSv3 uses UDP as the underlying transport, it can cause data corruption over high-speed networks due to UDP packet sequence number issues; see [2].
+Use the latest NFSv4.2 unless you have a specific reason not to. NFSv3 over UDP can corrupt data on high-speed links because of problems with UDP packet sequence numbers; see [2].
 
-The following NFS client parameters need to be adjusted:
+The following NFS client options are worth adjusting:
 
-- `proto=rdma`: set when the network supports RDMA;
-- `nocto`: disables close-to-open cache consistency semantics. The default NFS behavior is to write all changes back to the server when a file is closed. If you have relatively high requirements for file consistency across multiple clients, this option is not recommended;
-- `ac`: enables attribute caching, so the client caches file attributes. Likewise, for clusters with high requirements for data consistency, this option is not recommended;
-- `fsc`: uses FS-Cache to cache data locally. You also need to [configure cachefilesd](https://github.com/jnsnow/cachefilesd). Strangely, in my testing I did not find data being cached locally; this may require further investigation;
-- `nconnect=16`: sets up 16 TCP connections between the NFS client and server. By default the NFS client establishes only one TCP connection, and all RPCs are multiplexed over this connection. In some cases this limits the bandwidth of sequential reads/writes. Increasing `nconnect` (maximum value 16) can solve this problem.
+- `proto=rdma`: set this when the network supports RDMA;
+- `nocto`: turns off close-to-open cache consistency. By default NFS writes every change back to the server when a file is closed. Avoid this option if you need strong file consistency across several clients;
+- `ac`: enables attribute caching, so the client caches file attributes. Again, avoid it on clusters that need strong data consistency;
+- `fsc`: caches data locally with FS-Cache. You also need to [configure cachefilesd](https://github.com/jnsnow/cachefilesd). Oddly, I never saw any data actually cached locally in my tests; that needs more digging;
+- `nconnect=16`: opens 16 TCP connections between the NFS client and the server. By default the client opens only one and multiplexes every RPC over it, which in some cases caps sequential throughput. Raising `nconnect` (16 is the maximum) fixes that.
 
-In particular, the `noatime` / `relatime` settings have no effect on NFS [3]; the NFS client always caches atime changes.
+In particular, `noatime` / `relatime` have no effect on NFS [3]: the client always caches atime updates.
 
-Some tutorials recommend modifying `rsize` and `wsize`. In NFSv4.2 these two values are already negotiated to their maximum value `1048576` by default, so there is no need to change them manually; you only need to check whether they were negotiated correctly.
+Some guides recommend changing `rsize` and `wsize`. Under NFSv4.2 both are already negotiated to the maximum of `1048576`, so there is nothing to change by hand; just check that the negotiation came out right.
 
-According to [4], `sunrpc.tcp_max_slot_table_entries` may affect performance and can be increased appropriately (the default is `2`). In my testing, I found that when encountering a sustained small-file access workload on the order of tens of millions, NFS would sometimes hang. When I increased this parameter, the problem was resolved. Set `/etc/modprobe.d/sunrpc.conf`:
+According to [4], `sunrpc.tcp_max_slot_table_entries` can affect performance and is worth raising from its default of `2`. In my tests, NFS would sometimes hang under a sustained small-file access workload on the order of tens of millions; raising this parameter fixed it. Set it in `/etc/modprobe.d/sunrpc.conf`:
 
 ```ini
 options sunrpc tcp_slot_table_entries=16384
 ```
 
-Sometimes I encounter a problem where `nfsd` consumes a large amount of CPU and performance drops sharply, while a large number of `delegreturn` RPC calls are recorded. According to [5], this can be resolved by disabling `fs.leases-enable`. Set `/etc/sysctl.conf`:
+Sometimes I hit a problem where `nfsd` burns a lot of CPU and performance drops sharply, with a large number of `delegreturn` RPC calls showing up at the same time. According to [5], disabling `fs.leases-enable` fixes it. Set it in `/etc/sysctl.conf`:
 
 ```ini
 fs.leases-enable = 0
 ```
 
-When `nfsd` restarts for one reason or another, by default there is a 90s grace period for lock recovery, during which `nfsd` rejects all `open` requests, shown in the kernel log as:
+After `nfsd` restarts for whatever reason, there is a 90s grace period for lock recovery by default, and during it `nfsd` rejects every `open` request. The kernel log shows:
 
 ```txt
 [1073511.138061] NFSD: starting 90-second grace period (net f0000000)
 ```
 
-In practice I found that this period can be reduced appropriately to lessen the impact of `nfsd` restarts. Set `/etc/default/nfs-kernel-server`:
+In practice I found this period can be shortened quite a bit, which softens the hit from an `nfsd` restart. Set it in `/etc/default/nfs-kernel-server`:
 
 ```bash
 # Options for rpc.svcgssd.

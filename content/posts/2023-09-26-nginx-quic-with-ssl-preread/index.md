@@ -12,11 +12,11 @@ tags:
 
 ## Problem
 
-Since version 1.25.0, Nginx's support for QUIC [has been merged into mainline](https://nginx.org/en/docs/quic.html). Users who want to try it out can simply use the official `nginx` docker image, which is very convenient.
+QUIC support [was merged into mainline](https://nginx.org/en/docs/quic.html) in Nginx 1.25.0, so anyone who wants to try it can just use the official `nginx` Docker image, which is very convenient.
 
-However, the nginx on my server uses [SNI routing](https://nginx.org/en/docs/stream/ngx_stream_ssl_preread_module.html), driven by the needs of a new generation of TLS-based proxy protocols such as [Shadow TLS](https://github.com/ihciah/shadow-tls) and [Xray Reality](https://github.com/XTLS/REALITY). These proxy protocols cannot have their TLS layer handled by nginx on their behalf (unlike earlier protocols that could use gRPC/WebSocket and the like as their data transport). But in order to achieve the best camouflage effect, using the `443/tcp` port is necessary (the whitelisted target sites used for camouflage generally only serve HTTPS on the `443/tcp` port). Therefore, multiplexing the `443/tcp` port is necessary.
+The Nginx on my server, however, does [SNI routing](https://nginx.org/en/docs/stream/ngx_stream_ssl_preread_module.html), because the newer generation of TLS-based proxy protocols, such as [Shadow TLS](https://github.com/ihciah/shadow-tls) and [Xray Reality](https://github.com/XTLS/REALITY), need it. Nginx can't handle the TLS layer on behalf of these protocols (unlike earlier ones, which could use gRPC, WebSocket and the like as their transport). For the camouflage to work as well as possible, though, they have to use `443/tcp` (the whitelisted sites they imitate generally serve HTTPS only on `443/tcp` anyway). So `443/tcp` has to be shared.
 
-To make SNI routing and QUIC coexist, you only need to add `listen 443 quic` to each server in the original SNI routing configuration. An example configuration is shown below.
+To make SNI routing and QUIC coexist, all you need is to add `listen 443 quic` to each server in your existing SNI routing configuration. Here's an example.
 
 ## Configuration
 
@@ -28,19 +28,19 @@ http {
     server {
         server_name example.com;
 
-        # 443/tcp is already occupied by nginx stream, so it cannot be listened on again
+        # 443/tcp is already taken by nginx stream, so we can't listen on it again
         # listen 443 ssl http2 reuseport so_keepalive=on;
         # listen [::]:443 ssl http2 reuseport so_keepalive=on;
 
-        # Listen on the 443/udp port and enable QUIC
+        # Listen on 443/udp and enable QUIC
         # ref: https://nginx.org/en/docs/http/ngx_http_v3_module.html
         listen 443 quic reuseport;
         listen [::]:443 quic reuseport;
 
-        # Listen on a unix domain socket to accept connections forwarded from stream; a local port can also be used
-        # Accept proxy_protocol, otherwise the connection source address shown in the log will all be unix:
+        # Listen on a Unix domain socket for connections passed over from stream; a local port works too
+        # Accept proxy_protocol, otherwise every connection in the log shows unix: as its source address
         listen unix:/dev/shm/nginx-example.sock ssl http2 proxy_protocol;
-        set_real_ip_from unix:;  # Only override the source address for connections coming from the unix domain socket
+        set_real_ip_from unix:;  # Only override the source address for connections from the Unix domain socket
         real_ip_header proxy_protocol;
 
         add_header Alt-Svc 'h3=":443"; ma=86400';  # used to advertise the availability of HTTP/3
@@ -69,16 +69,16 @@ stream {
 
     # ...
 
-    # Route based on TLS SNI
+    # Route by TLS SNI
     map $ssl_preread_server_name $name {
         example.com             unix:/dev/shm/nginx-example.sock;
         foo.example.com         unix:/dev/shm/nginx-example-foo.sock;
-        learn.microsoft.com     127.0.0.1:8443;  # used for shadow-tls/xray-reality, etc.
+        learn.microsoft.com     127.0.0.1:8443;  # for shadow-tls/xray-reality, etc.
         default                 unix:/dev/shm/nginx-default.sock;
     }
 
     server {
-        # Listen on 443/tcp and route based on SNI
+        # Listen on 443/tcp and route by SNI
         listen 443 reuseport so_keepalive=on;
         listen [::]:443 reuseport so_keepalive=on;
         proxy_pass $name;
@@ -91,7 +91,7 @@ stream {
 
 ## Testing
 
-Currently, the mainline of `curl`/`wget` does not yet support QUIC. You can use the `ymuski/curl-http3` docker image:
+Mainline `curl`/`wget` don't support QUIC yet, so you can use the `ymuski/curl-http3` Docker image instead:
 
 ```shell
 $ docker run -it --rm ymuski/curl-http3 curl https://static.monsoon-cs.moe/public/ --http3 -IL
