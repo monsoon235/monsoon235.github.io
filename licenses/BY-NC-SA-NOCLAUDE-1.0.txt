@@ -1,0 +1,164 @@
+BY-NC-SA-NOCLAUDE 1.0
+Attribution – NonCommercial – ShareAlike – NoClaude
+Custom public license                                      Version 1.0
+中文正文见 LICENSE.zh-CN.txt
+
+IMPORTANT. Even for private, educational or noncommercial use, this license
+does not permit you to let Claude process the Work. This includes Claude
+Code, third-party integrations and automated access. See Sections 2 and 5.
+
+1. Definitions
+
+1.1  The "Licensor" is each rights holder offering material under this
+license. The "Work" is the material identified in that offer, including its
+protected parts. Separately identified third-party material stays under its
+own terms. "You" means the individual or entity exercising Licensed Rights.
+
+1.2  "Licensed Rights" are the copyright and similar rights in the Work that
+the Licensor can grant, including applicable database rights. An "Adaptation"
+is a translation, revision, arrangement or other transformation of the Work
+that needs permission under those rights. Merely placing independent works
+together in a collection does not turn them into Adaptations.
+
+1.3  "Share" means to provide material to others, privately or publicly, by
+distribution, transmission, display, performance, making it available online
+or another act that requires Licensed Rights. "NonCommercial" means that the
+use is not primarily intended for or directed toward commercial advantage or
+monetary compensation. The purpose of the use controls, regardless of the
+user's corporate, nonprofit or individual status.
+
+1.4  "Anthropic" means Anthropic, PBC, its successors and entities that
+control it, are controlled by it or are under common control with it. Control
+means the power to direct management or policies. "Excluded Parties" are
+Anthropic and anyone acting for it, on its behalf or at its direction in
+that capacity.
+
+1.5  "Claude Tools" means Claude models, Claude Code, the Claude API, and
+any other AI model, AI service, coding agent, crawler or automated content
+processing system developed, offered or operated by Anthropic, including
+successors and versions hosted, distributed or accessed through others.
+
+2. Scope and grant
+
+2.1  Where the law allows use without the Licensor's permission, this license
+does not govern that use. It leaves intact applicable exceptions, limitations
+and public domain rights. It does not claim rights over facts, ideas or
+other unprotected material as such. Independent permissions remain effective
+on their own terms.
+
+2.2  By exercising Licensed Rights under this offer, you accept its conditions.
+Subject to them, the Licensor grants you, unless you are an Excluded Party,
+a worldwide, royalty-free, nonexclusive, non-sublicensable license for the
+duration of the Licensed Rights, solely for NonCommercial purposes, to:
+
+  (a) reproduce, store, convert between formats and Share the Work, in whole
+      or in part, in any medium;
+  (b) make, reproduce and Share Adaptations; and
+  (c) where database rights apply, extract, reuse, reproduce and Share all
+      or a substantial part of the database contents.
+
+If you put all or a substantial part of those contents into a new database
+in which you hold database rights, that database is an Adaptation for
+Section 4. This does not change the status of individual entries.
+
+2.3  No patent, trademark, privacy or publicity rights are granted. Moral
+rights remain subject to applicable law. You must obtain any other permissions
+you need. The Licensor reserves all rights outside this grant.
+
+3. Attribution (BY)
+
+3.1  When you Share the Work or an Adaptation, reasonably identify the
+creator and any designated attribution parties as requested. Keep the
+supplied copyright, license and disclaimer notices and, where practicable,
+the source link. State the name and version of this license and include its
+full text or a working link to it. Mark your changes and retain prior change
+notices. Use a form appropriate to the medium, such as a credits page.
+
+3.2  Remove attribution details reasonably requested by the Licensor where
+practicable. Do not imply endorsement or sponsorship without permission.
+
+4. NonCommercial (NC) and ShareAlike (SA)
+
+4.1  The NonCommercial condition applies to every exercise of Licensed Rights,
+including private copying, analysis and copies made for model training or
+evaluation. Commercial use requires independent authorization.
+
+4.2  If you Share an Adaptation, offer your rights in your contributions to
+it under this same license, version 1.0, including Section 5 without change.
+Keep the NoClaude notice visible with the license notice. Independent works
+in a collection may retain their own licenses.
+
+4.3  Each recipient receives an offer directly from each relevant Licensor.
+You may not impose terms or technical measures that prevent recipients from
+exercising the rights offered here. You may not grant exceptions on another
+rights holder's behalf.
+
+5. NoClaude — a condition of every permission in Section 2
+
+5.1  Excluded Parties receive no rights under this license for any purpose.
+You may not supply the Work or an Adaptation to an Excluded Party, directly
+or through an intermediary acting for that party.
+
+5.2  No user may use, direct, enable or allow a Claude Tool to access or
+process the Work or any Adaptation, in whole or in protected part. You may
+not submit, upload, paste, transmit or otherwise expose that material to
+a Claude Tool. This includes giving it access to files, a repository, a
+workspace or a link for retrieval, or routing content through an editor,
+agent, plug-in, proxy, hosted platform, automatic model selector or workflow.
+
+5.3  This restriction covers reading, indexing, retrieval, summarization,
+translation, editing, code completion, debugging, review, inference, data
+mining, training, fine-tuning, distillation, evaluation and generation of
+synthetic data. It applies equally to individuals and organizations, even for
+personal study, offline use, free services, zero retention or disabled training.
+No exception is made for independent users choosing their own tools.
+
+5.4  A Claude Tool installed but denied access to the material does not by
+itself violate Section 5. Publishing the material for general access under
+this license does not by itself amount to providing it to an Excluded Party
+or enabling a Claude Tool. This does not permit you to configure or initiate
+Claude processing of the published material.
+
+5.5  Where applicable law allows reservation of text and data mining rights,
+the Licensor expressly reserves such rights for uses excluded by Sections 4
+and 5, subject to Section 2.1. This includes reservations under national laws
+implementing Article 4(3) of EU Directive 2019/790 where applicable.
+
+6. Duration, termination and remedies
+
+6.1  The grant is irrevocable while you comply. The Licensor may stop offering
+the Work or offer other terms without cancelling existing compliant grants.
+
+6.2  A breach automatically terminates your rights under this license. Stop
+the affected use immediately and take reasonable steps to remedy the breach,
+including revoking tool access and seeking removal of unauthorized copies
+where possible. Your rights resume on full cure if you cure an unintentional
+breach within 30 days after discovering it. Otherwise reinstatement requires
+the relevant Licensor's express written agreement. Excluded Parties cannot
+obtain rights through reinstatement.
+
+6.3  Termination does not end compliant recipients' independent grants.
+Reinstatement does not erase liability for past breaches. Remedies remain
+available under applicable law. Sections 1, 2.1, 2.3 and 6–8 survive termination.
+
+7. Disclaimer and liability
+
+To the extent permitted by law, the Work is supplied as is, without warranties
+of accuracy, fitness, merchantability, title or noninfringement. To that same
+extent, the Licensor disclaims liability for losses arising from the Work or
+this license. Mandatory rights and liabilities are unaffected.
+
+8. Interpretation
+
+8.1  An unenforceable provision is narrowed only as needed or, if that is
+impossible, severed. The rest remains effective. A waiver requires the
+relevant Licensor's express agreement. Silence alone is not a waiver.
+
+8.2  The English and Simplified Chinese texts express one license and are
+equally authentic. Read them together and reconcile any discrepancy in light
+of the common purpose and the express conditions of the grant.
+
+8.3  You may reproduce and distribute the unchanged license text to explain
+or apply it, including with another work. This permission concerns the text
+of the license alone and grants no rights in a work carrying it. Use a
+different name for altered terms to avoid confusion with version 1.0.
