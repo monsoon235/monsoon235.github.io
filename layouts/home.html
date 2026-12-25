@@ -19,7 +19,7 @@
   </p>
 </section>
 
-{{- with first site.Params.homeTags (partial "func/tags.html" .) }}
+{{- with first site.Params.homeTags site.Taxonomies.tags.ByCount }}
 <section class="section">
   <div class="section-head">
     <h2>{{ partial "icon.html" "tag" }}{{ i18n "browse_tags" }}</h2>
@@ -27,7 +27,7 @@
   </div>
   <ul class="tag-cloud reveal" role="list">
     {{- range . }}
-    <li><a class="tag tag-count" href="{{ .url }}">{{ partial "icon.html" "hash" }}{{ .name }}<span class="count">{{ .count }}</span></a></li>
+    <li><a class="tag tag-count" href="{{ .Page.RelPermalink }}">{{ partial "icon.html" "hash" }}{{ .Page.LinkTitle }}<span class="count">{{ .Count }}</span></a></li>
     {{- end }}
   </ul>
 </section>

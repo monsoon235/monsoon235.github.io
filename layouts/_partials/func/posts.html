@@ -1,9 +1,2 @@
-{{- /* Returns every post visible on the current language site, newest first.
-       On the Chinese site, posts that have no Chinese version are filled in with
-       their English version, so Chinese readers can still reach everything. */ -}}
-{{- $pages := where site.RegularPages "Type" "in" site.Params.mainSections -}}
-{{- $default := hugo.Sites.Default -}}
-{{- if ne site.Language.Lang $default.Language.Lang -}}
-  {{- $pages = $pages | lang.Merge (where $default.RegularPages "Type" "in" site.Params.mainSections) -}}
-{{- end -}}
-{{- return $pages.ByDate.Reverse -}}
+{{- /* Returns every post on the current language site, newest first. */ -}}
+{{- return (where site.RegularPages "Type" "in" site.Params.mainSections).ByDate.Reverse -}}

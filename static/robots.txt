@@ -10,6 +10,8 @@ User-agent: OAI-AdsBot
 User-agent: ChatGPT-User
 Allow: /about/
 Allow: /about$
+Allow: /zh/about/
+Allow: /zh/about$
 Disallow: /
 
 # Everyone else: everything, the About page included.

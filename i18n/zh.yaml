@@ -15,6 +15,7 @@ pause_motion: 暂停动画
 play_motion: 播放动画
 switch_language: Switch to English
 read_translation: Read in English
+untranslated: 本页没有中文版，以下是英文原文。
 all_posts: 全部文章
 browse_tags: 按标签浏览
 all_tags: 全部标签

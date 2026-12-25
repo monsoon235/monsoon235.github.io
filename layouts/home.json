@@ -1,12 +1,13 @@
 {{- /* Search index for this language: every post visible here, full text. */ -}}
 {{- $out := slice -}}
 {{- range partial "func/posts.html" . -}}
+  {{- $written := or (partial "func/stand-in.html" .) .Language -}}
   {{- $out = $out | append (dict
       "title" .Title
       "url" .RelPermalink
       "date" (.Date.Format "2006-01-02")
       "tags" (.Params.tags | default slice)
-      "lang" (.Language.Locale | default .Lang)
+      "lang" ($written.Locale | default $written.Lang)
       "text" (.Plain | strings.TrimSpace)) -}}
 {{- end -}}
 {{- $out | jsonify -}}

@@ -1,10 +1,5 @@
 {{ define "main" }}
-{{- $tags := slice }}
-{{- if eq .Data.Plural "tags" }}
-  {{- $tags = partial "func/tags.html" . }}
-{{- else }}
-  {{- range .Data.Terms.ByCount }}{{ $tags = $tags | append (dict "name" .Page.LinkTitle "count" .Count "url" .Page.RelPermalink) }}{{ end }}
-{{- end }}
+{{- $tags := .Data.Terms.ByCount }}
 <header class="page-head" id="lead">
   <span class="page-icon enter" style="--i: 0">{{ partial "icon.html" "tag" }}</span>
   <h1 class="page-title enter" style="--i: 0">{{ .Title }}</h1>
@@ -12,7 +7,7 @@
 </header>
 <ul class="tag-cloud tag-cloud-large" role="list">
   {{- range $i, $t := $tags }}
-  <li class="pop" style="--i: {{ $i }}"><a class="tag tag-count" href="{{ $t.url }}">{{ partial "icon.html" "hash" }}{{ $t.name }}<span class="count">{{ $t.count }}</span></a></li>
+  <li class="pop" style="--i: {{ $i }}"><a class="tag tag-count" href="{{ $t.Page.RelPermalink }}">{{ partial "icon.html" "hash" }}{{ $t.Page.LinkTitle }}<span class="count">{{ $t.Count }}</span></a></li>
   {{- end }}
 </ul>
 {{ end }}

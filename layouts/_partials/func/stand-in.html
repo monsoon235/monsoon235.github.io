@@ -1,0 +1,15 @@
+{{- /* Context: a page. Every page exists in both languages: where one has no version
+       in a language, the other language's version stands in for it (see the content
+       mounts in hugo.toml, and `sites.matrix` in the front matter of posts written
+       only in Chinese). Returns the language the text is really in when the page is
+       such a stand-in, and false when the page is in its site's own language.
+       A file named *.<lang>.md is in that language, any other file is in the
+       default language, and pages without a file (home, tags) are always native. */ -}}
+{{- $source := false -}}
+{{- with .File -}}
+  {{- $name := .LogicalName -}}
+  {{- $written := hugo.Sites.Default.Language -}}
+  {{- range hugo.Sites }}{{ if strings.HasSuffix $name (printf ".%s.md" .Language.Lang) }}{{ $written = .Language }}{{ end }}{{ end -}}
+  {{- if ne $written.Lang $.Lang }}{{ $source = $written }}{{ end -}}
+{{- end -}}
+{{- return $source -}}

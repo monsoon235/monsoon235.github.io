@@ -2,6 +2,10 @@
 
 {{ define "main" }}
 {{- $isPost := eq .Type "posts" }}
+{{- /* Set when this page stands in for a missing translation: the language of its text. */}}
+{{- $written := partial "func/stand-in.html" . }}
+{{- $textLang := "" }}
+{{- with $written }}{{ $textLang = .Locale | default .Lang }}{{ end }}
 {{- $content := .Content }}
 {{- $hasToc := and $isPost (ge (len (partial "func/toc-nodes.html" .Fragments.Headings)) 2) }}
 <article class="post{{ if $hasToc }} has-toc{{ end }}">
@@ -9,15 +13,23 @@
     {{- if $isPost }}
     <div class="enter" style="--i: 0">{{ partial "post-meta.html" . }}</div>
     {{- end }}
-    <h1 class="post-title"{{ if $isPost }} style="view-transition-name: {{ partial "func/vt-name.html" . }}"{{ end }}>{{ .Title }}</h1>
+    <h1 class="post-title"{{ with $textLang }} lang="{{ . }}"{{ end }}{{ if $isPost }} style="view-transition-name: {{ partial "func/vt-name.html" . }}"{{ end }}>{{ .Title }}</h1>
     {{- if $isPost }}
     <div class="post-head-extra enter" style="--i: 2">
       {{ partial "post-tags.html" (dict "page" .) }}
+      {{- /* Offer the other language only where it is a real translation. */}}
+      {{- if not $written }}
       {{- range .Translations }}
+      {{- if not (partial "func/stand-in.html" .) }}
       {{- $locale := .Language.Locale | default .Lang }}
       <a class="translation" href="{{ .RelPermalink }}" lang="{{ $locale }}" hreflang="{{ $locale }}" data-set-lang="{{ .Lang }}">{{ partial "icon.html" "globe" }}<span>{{ i18n "read_translation" }}</span></a>
       {{- end }}
+      {{- end }}
+      {{- end }}
     </div>
+    {{- end }}
+    {{- if $written }}
+    <p class="untranslated enter" style="--i: 2">{{ partial "icon.html" "globe" }}<span>{{ i18n "untranslated" }}</span></p>
     {{- end }}
   </header>
 
@@ -30,7 +42,7 @@
       {{ partial "toc.html" (dict "page" . "label" "toc-inline-title") }}
     </details>
     {{- end }}
-    <div class="prose enter" style="--i: 3">
+    <div class="prose enter"{{ with $textLang }} lang="{{ . }}"{{ end }} style="--i: 3">
       {{ $content }}
     </div>
     {{- if $hasToc }}

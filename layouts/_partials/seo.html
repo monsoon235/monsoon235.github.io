@@ -1,6 +1,7 @@
 {{- /* Social cards and structured data. Context: dict "page" "title" "description". */ -}}
 {{- $p := .page -}}
 {{- $isPost := and $p.IsPage (eq $p.Type "posts") -}}
+{{- $written := or (partial "func/stand-in.html" $p) $p.Language -}}
 <meta property="og:site_name" content="{{ site.Title }}">
 <meta property="og:title" content="{{ $p.Title | default site.Title }}">
 <meta property="og:description" content="{{ .description }}">
@@ -28,7 +29,7 @@
   "headline" $p.Title
   "description" .description
   "url" $p.Permalink
-  "inLanguage" (site.Language.Locale | default site.Language.Lang)
+  "inLanguage" ($written.Locale | default $written.Lang)
   "datePublished" ($p.Date.Format "2006-01-02T15:04:05Z07:00")
   "dateModified" ($p.Lastmod.Format "2006-01-02T15:04:05Z07:00")
   "keywords" (delimit ($p.Params.tags | default slice) ", ")

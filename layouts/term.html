@@ -1,5 +1,5 @@
 {{ define "main" }}
-{{- $posts := partial "func/term-pages.html" . }}
+{{- $posts := .Pages.ByDate.Reverse }}
 {{- $pager := .Paginate $posts }}
 <header class="page-head" id="lead">
   <span class="page-icon enter" style="--i: 0">{{ partial "icon.html" "hash" }}</span>

@@ -14,20 +14,25 @@ try {
 addEventListener("pagereveal", function (e) { if (e.viewTransition) document.documentElement.dataset.vt = ""; });
 </script>
 {{- /* Language redirect, before anything is painted. A remembered manual choice
-       ("sitelang") is honoured on every page that has a translation. Without one,
-       Chinese-language browsers are sent from the English page to its Chinese
-       version; the reverse never happens automatically, so a crawler or an English
-       browser following a link to a Chinese page stays on it. */}}
+       ("sitelang") is honoured on every page. Without one, Chinese-language
+       browsers are sent from an English page to its Chinese version, but only
+       where that is a real translation and not the English text standing in. The
+       reverse never happens automatically, so a crawler or an English browser
+       following a link to a Chinese page stays on it. */}}
 {{- if .IsTranslated }}
 {{- $urls := dict }}
-{{- range .AllTranslations }}{{ $urls = merge $urls (dict .Lang .RelPermalink) }}{{ end }}
+{{- $translated := dict }}
+{{- range .AllTranslations }}
+  {{- $urls = merge $urls (dict .Lang .RelPermalink) }}
+  {{- if not (partial "func/stand-in.html" .) }}{{ $translated = merge $translated (dict .Lang true) }}{{ end }}
+{{- end }}
 <script>
 (function () {
-  var urls = {{ $urls }}, cur = {{ .Lang }}, want = null;
+  var urls = {{ $urls }}, translated = {{ $translated }}, cur = {{ .Lang }}, want = null;
   try { want = localStorage.getItem("sitelang"); } catch (e) {}
   if (!urls[want]) {
     want = null;
-    if (cur === "en") {
+    if (cur === "en" && translated.zh) {
       var langs = navigator.languages || [navigator.language || "en"];
       for (var i = 0; i < langs.length; i++) {
         if (/^zh/i.test(langs[i])) { want = "zh"; break; }
@@ -49,12 +54,18 @@ addEventListener("pagereveal", function (e) { if (e.viewTransition) document.doc
 <title>{{ $title }}</title>
 <meta name="description" content="{{ $description }}">
 <meta name="author" content="{{ site.Params.realName | default site.Params.author }}">
-<link rel="canonical" href="{{ .Permalink }}">
-{{- if .IsTranslated }}
-{{- range .AllTranslations }}
+{{- /* A page that stands in for a missing translation is a duplicate: its canonical
+       URL is the page it copies, and it is not offered as an alternate. */}}
+{{- $versions := slice }}
+{{- range .AllTranslations }}{{ if not (partial "func/stand-in.html" .) }}{{ $versions = $versions | append . }}{{ end }}{{ end }}
+{{- $canonical := .Permalink }}
+{{- if partial "func/stand-in.html" . }}{{ range first 1 $versions }}{{ $canonical = .Permalink }}{{ end }}{{ end }}
+<link rel="canonical" href="{{ $canonical }}">
+{{- if gt (len $versions) 1 }}
+{{- range $versions }}
 <link rel="alternate" hreflang="{{ .Language.Locale | default .Lang }}" href="{{ .Permalink }}">
 {{- end }}
-{{- range where .AllTranslations "Lang" hugo.Sites.Default.Language.Lang }}
+{{- range where $versions "Lang" hugo.Sites.Default.Language.Lang }}
 <link rel="alternate" hreflang="x-default" href="{{ .Permalink }}">
 {{- end }}
 {{- end }}

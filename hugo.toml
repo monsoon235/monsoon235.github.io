@@ -107,8 +107,23 @@ capitalizeListTitles = false   # keep tag/term names exactly as written (no auto
     icon = "mail"
     url = "mailto:yjh.cs.1998@gmail.com"
 
-# Publish the licence texts with the site, next to the usual static files.
 [module]
+  # Content. Chinese files (*.zh.md) belong to the Chinese site. Every other file
+  # is mounted to all languages, so a page that has no Chinese version still exists
+  # on the Chinese site, with its English text. Where both mounts provide a page,
+  # the first one wins.
+  [[module.mounts]]
+    source = "content"
+    target = "content"
+    files = ["*.zh.md", "**/*.zh.md"]
+  [[module.mounts]]
+    source = "content"
+    target = "content"
+    files = ["! *.zh.md", "! **/*.zh.md"]
+    [module.mounts.sites.matrix]
+      languages = "**"
+
+  # Static files, plus the licence texts, published under /licenses/.
   [[module.mounts]]
     source = "static"
     target = "static"
@@ -186,7 +201,7 @@ capitalizeListTitles = false   # keep tag/term names exactly as written (no auto
           icon = "tag"
       [[languages.zh.menus.main]]
         name = "关于"
-        url = "/about/"            # About is English-only
+        url = "/zh/about/"         # the English text, on the Chinese site
         weight = 40
         [languages.zh.menus.main.params]
           icon = "user"

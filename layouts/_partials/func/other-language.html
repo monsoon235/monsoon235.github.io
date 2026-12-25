@@ -1,5 +1,6 @@
-{{- /* Context: a page. Returns the page to switch languages to: this page's
-       translation when it has one, otherwise the other language's home page. */ -}}
+{{- /* Context: a page. Returns the page the language switch leads to: this same page
+       in the other language. Every content page has one (see func/stand-in.html);
+       only generated pages such as the 404 page fall back to the other home page. */ -}}
 {{- $target := false -}}
 {{- range first 1 .Translations }}{{ $target = . }}{{ end -}}
 {{- if not $target -}}

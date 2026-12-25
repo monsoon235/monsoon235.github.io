@@ -15,6 +15,7 @@ pause_motion: Pause animation
 play_motion: Play animation
 switch_language: 切换到中文
 read_translation: 阅读中文版
+untranslated: This page is not available in English. Below is the Chinese original.
 all_posts: All posts
 browse_tags: Browse by tag
 all_tags: All tags

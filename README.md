@@ -6,7 +6,7 @@ My personal blog, built with [Hugo](https://gohugo.io/) and hosted on Cloudflare
 
 | Path | What it holds |
 | --- | --- |
-| `content/posts/<slug>/` | One folder per post: `index.md` (English), `index.zh.md` (Chinese, where there is one) and its images |
+| `content/posts/<slug>/` | One folder per post: `index.md` (English), `index.zh.md` (Chinese) and its images. A post written in one language is shown as it is on the other language's site |
 | `content/about/` | The About page |
 | `data/publications.yaml` | Publication list shown on the About page |
 | `layouts/` | Templates: pages at the top level, then `_partials/`, `_markup/` (render hooks) and `_shortcodes/` |

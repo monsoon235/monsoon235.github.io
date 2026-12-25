@@ -1,10 +1,10 @@
 {{- /* Context: dict "page". One compact line for the archive timeline. */ -}}
 {{- $p := .page -}}
-{{- $foreign := ne $p.Lang site.Language.Lang -}}
-<article class="row"{{ if $foreign }} lang="{{ $p.Language.Locale | default $p.Lang }}"{{ end }}>
+{{- $written := partial "func/stand-in.html" $p -}}
+<article class="row"{{ with $written }} lang="{{ .Locale | default .Lang }}"{{ end }}>
   <time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "01-02" }}</time>
   <h3 class="row-title" style="view-transition-name: {{ partial "func/vt-name.html" $p }}">
     <a class="row-link" href="{{ $p.RelPermalink }}">{{ $p.Title }}</a>
   </h3>
-  {{- if $foreign }}<span class="badge">EN</span>{{ end }}
+  {{- with $written }}<span class="badge">{{ cond (eq .Lang "zh") "中文" (upper .Lang) }}</span>{{ end }}
 </article>
