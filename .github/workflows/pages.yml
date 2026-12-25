@@ -1,26 +1,30 @@
 name: Pages
 
+# Every branch is built as a check. Only `main` is published: the result is
+# pushed to the `gh-pages` branch, from which the site is served.
 on:
   push:
-    branches:
-      - main
-      - next
+    branches-ignore:
+      - gh-pages
   workflow_dispatch:
 
 permissions:
   contents: write
 
+# One run per branch at a time. A newer push replaces a build that is still
+# running, except on `main`, where a deploy is never cut short.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      HUGO_VERSION: "0.163.1"
+      HUGO_VERSION: "0.173.0"
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          submodules: recursive   # pull the PaperMod theme
-          fetch-depth: 0          # full history (for git-based lastmod, if enabled)
+        uses: actions/checkout@v7
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@v3
         with:
@@ -28,7 +32,17 @@ jobs:
           extended: true
       - name: Build
         run: hugo --gc --minify
-      # Deploy only from main; pushes to `next` run a build-only CI check.
+      # A build that lost one of these must not replace the live site
+      # (CNAME carries the custom domain).
+      - name: Check the output
+        run: |
+          for f in index.html zh/index.html about/index.html 404.html \
+                   robots.txt sitemap.xml atom.xml index.json CNAME; do
+            if [ ! -s "public/$f" ]; then
+              echo "::error::public/$f is missing or empty"
+              exit 1
+            fi
+          done
       - name: Deploy
         if: github.ref == 'refs/heads/main'
         uses: peaceiris/actions-gh-pages@v4
