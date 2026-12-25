@@ -1,7 +1,12 @@
-# Migrated from source/_data/pub.bib (hexo-tag-publications).
-# Order matches the original {% publications %} list on the About page.
-# NOTE: the `link` is the full URL from the bib `github={...}` field — this fixes
-# the old site's broken double-prefixed links (https://github.com/https://...).
+# Publications shown on the About page, in display order.
+#
+#   title, authors, venue   required
+#   year                    optional
+#   note                    optional footnote, e.g. what a mark after a name means
+#   links                   optional list of {name, url}; the icon follows the URL
+#                           (GitHub, PDF / arXiv, otherwise a website)
+#
+# The name in params.publicationName (hugo.toml) is set in bold automatically.
 
 - title: "SuperInfer: SLO-Aware Rotary Scheduling and Memory Management for LLM Inference on Superchips"
   authors: "Jiahuan Yu, Mingtao Hu, Zichao Lin, Minjia Zhang"
@@ -9,32 +14,49 @@
   year: 2026
 
 - title: "VoltanaLLM: Feedback-Driven Frequency Control and State-Space Routing for Energy-Efficient LLM Serving"
-  authors: "Jiahuan Yu, Aryan Taneja, Junfeng Lin, Minjia Zhang"
+  authors: "Jiahuan Yu, Aryan Taneja*, Junfeng Lin*, Minjia Zhang"
+  note: "* Co-second authors"
   venue: "arXiv preprint arXiv:2509.04827"
   year: 2025
-  link: "https://github.com/Supercomputing-System-AI-Lab/VoltanaLLM"
-  linkname: "Code"
+  links:
+    - name: "PDF"
+      url: "https://arxiv.org/pdf/2509.04827"
+    - name: "Code"
+      url: "https://github.com/Supercomputing-System-AI-Lab/VoltanaLLM"
+
+- title: "FluidPD: In-Place Elasticity for SLO-Aware Prefill-Decode Disaggregated LLM Serving"
+  authors: "Kartik Ramesh, Kaidi Fu, Zihan Zheng, Yi Zhao, Jiahuan Yu, Fabio Oliveira, Carlos H. A. Costa, Minjia Zhang"
+  venue: "arXiv preprint arXiv:2610.06917"
+  year: 2026
+  links:
+    - name: "PDF"
+      url: "https://arxiv.org/pdf/2610.06917"
 
 - title: "Adaptive Spot-Guided Transformer for Consistent Local Feature Matching"
   authors: "Jiahuan Yu, Jiahao Chang, Jianfeng He, Tianzhu Zhang, Jiyang Yu, Feng Wu"
   venue: "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)"
   year: 2023
-  link: "https://astr2023.github.io/"
-  linkname: "Project"
+  links:
+    - name: "Website"
+      url: "https://astr2023.github.io/"
 
 - title: "Structured Epipolar Matcher for Local Feature Matching"
   authors: "Jiahao Chang, Jiahuan Yu, Tianzhu Zhang"
   venue: "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR) Workshops"
   year: 2023
-  link: "https://sem2023.github.io/"
-  linkname: "Project"
+  links:
+    - name: "Website"
+      url: "https://sem2023.github.io/"
 
 - title: "Tiface: Improving Facial Reconstruction through Tensorial Radiance Fields and Implicit Surfaces"
   authors: "Ruijie Zhu, Jiahao Chang, Ziyang Song, Jiahuan Yu, Tianzhu Zhang"
   venue: "arXiv preprint arXiv:2312.09527"
   year: 2023
-  link: "https://github.com/RuijieZhu94/TI-Face"
-  linkname: "Code"
+  links:
+    - name: "PDF"
+      url: "https://arxiv.org/pdf/2312.09527"
+    - name: "Code"
+      url: "https://github.com/RuijieZhu94/TI-Face"
 
 - title: "VSCHH 2023: A Benchmark for the View Synthesis Challenge of Human Heads"
   authors: "Youngkyoon Jang, Jiali Zheng, Jifei Song, Helisa Dhamo, Eduardo Pérez-Pellitero, Thomas Tanay, Matteo Maggioni, Richard Shaw, Sibi Catley-Chandar, Yiren Zhou, et al."
