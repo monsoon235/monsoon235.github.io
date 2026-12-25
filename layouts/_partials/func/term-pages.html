@@ -1,0 +1,10 @@
+{{- /* Context: a term page (e.g. /tags/linux/). Returns its posts, newest first;
+       on the Chinese site English-only posts carrying the term are included too. */ -}}
+{{- $pages := .Pages -}}
+{{- $default := hugo.Sites.Default -}}
+{{- if ne site.Language.Lang $default.Language.Lang -}}
+  {{- with $default.GetPage .Path -}}
+    {{- $pages = $pages | lang.Merge .Pages -}}
+  {{- end -}}
+{{- end -}}
+{{- return $pages.ByDate.Reverse -}}

@@ -2,9 +2,6 @@
 title: About Me
 date: 2023-06-19
 lastmod: 2026-01-28
-fontawesome: true
-ShowReadingTime: false
-ShowToc: false
 ---
 
 I'm a 2nd-year PhD student of University at Illinois Urbana-Champaign (UIUC) since Aug 2024.
@@ -14,27 +11,27 @@ In the past I explored 3D vision (e.g., Feature Matching and NeRF).
 
 I obtained my Master's (2024) and Bachelor's Degree (2021) from the University of Science and Technology of China (USTC).
 
-## Education
+## Education {icon="scholar"}
 
 - **PhD student** in Computer Science, University of Illinois Urbana-Champaign (UIUC), 2024 - 2029 (expected)
 - **MEng** in Control Science and Engineering, University of Science and Technology of China (USTC), 2021 - 2024
 - **BEng** in Computer Science and Engineering, University of Science and Technology of China (USTC), 2017 - 2021
 
-## Publications
+## Publications {icon="book"}
 
 {{< publications >}}
 
-## Research Experience
+## Research Experience {icon="flask"}
 
 - **PhD Student**, [SSAIL](https://supercomputing-system-ai-lab.github.io/), University of Illinois Urbana-Champaign, Aug 2024 - Now
 - **Graduate Student**, University of Science and Technology of China, Sep 2021 - Jun 2024
 - **Research Internship**, University of Hong Kong, Jul 2020 - Aug 2020
 
-## Work Experience
+## Work Experience {icon="briefcase"}
 
 - **Teaching Assistant**, University of Science and Technology of China, Sep 2020 - Jan 2021
 
-## Interests
+## Interests {icon="heart"}
 
 - Computer Science
 - Linux: I use [Arch Linux](https://archlinux.org/) and [KDE](https://kde.org/) for my daily work. I'm familiar with Linux system administration.
@@ -48,11 +45,6 @@ I obtained my Master's (2024) and Bachelor's Degree (2021) from the University o
 
 ![](https://byr.pt/mybar_new.php?userid=371896)
 
-## Links
+## Links {icon="link"}
 
-<p class="social-links">
-<a href="https://github.com/monsoon235" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github fa-lg"></i></a>
-<a href="https://scholar.google.com/citations?user=FaKLpb8AAAAJ" target="_blank" rel="noopener" aria-label="Google Scholar"><i class="fa-solid fa-graduation-cap fa-lg"></i></a>
-<a href="https://t.me/monsoon235" target="_blank" rel="noopener" aria-label="Telegram"><i class="fa-brands fa-telegram fa-lg"></i></a>
-<a href="mailto:yjh.cs.1998@gmail.com" aria-label="Email"><i class="fa-solid fa-envelope fa-lg"></i></a>
-</p>
+{{< social >}}

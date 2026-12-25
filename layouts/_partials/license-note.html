@@ -1,0 +1,23 @@
+{{- /* Context: a post. The copyright notice shown under every post.
+       The licence is a custom one: it must not be presented as a Creative Commons
+       licence (its authors ask for exactly that), hence the explicit last line. */ -}}
+{{- $lic := site.Params.license.posts -}}
+{{- $zh := eq site.Language.Lang "zh" -}}
+{{- $link := printf `<a href="%s" rel="license">%s</a>` (cond $zh $lic.urlZh $lic.url | relURL) (htmlEscape $lic.name) -}}
+{{- $line := i18n "license_line" (dict "Year" (.Date.Format "2006") "Author" (partial "func/owner.html" .) "License" "%LICENSE%") -}}
+<aside class="license glass" aria-labelledby="license-title">
+  <h2 id="license-title" class="license-title">{{ partial "icon.html" "copyright" }}{{ i18n "license_title" }}</h2>
+  <p>{{ replace (htmlEscape $line) "%LICENSE%" $link | safeHTML }}</p>
+  <ul class="license-terms">
+    <li>{{ partial "icon.html" "user" }}<strong>BY</strong> {{ i18n "license_by" }}</li>
+    <li>{{ partial "icon.html" "ban" }}<strong>NC</strong> {{ i18n "license_nc" }}</li>
+    <li>{{ partial "icon.html" "repeat" }}<strong>SA</strong> {{ i18n "license_sa" }}</li>
+    <li>{{ partial "icon.html" "bot-off" }}<strong>NoClaude</strong> {{ i18n "license_noclaude" }}</li>
+  </ul>
+  <p class="license-foot">
+    {{ i18n "license_custom" }}
+    <a href="{{ $lic.url | relURL }}" hreflang="en">{{ partial "icon.html" "file" }} {{ i18n "license_text_en" }}</a>
+    <span aria-hidden="true">·</span>
+    <a href="{{ $lic.urlZh | relURL }}" hreflang="zh-CN">{{ i18n "license_text_zh" }}</a>
+  </p>
+</aside>

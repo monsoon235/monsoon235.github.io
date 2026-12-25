@@ -1,0 +1,102 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{- /* Colour scheme: the <meta> is the single source of truth. "light dark" follows
+       the system; the theme toggle pins "light" or "dark". The inline script only
+       prevents a flash of the wrong scheme, so it must stay tiny and synchronous. */}}
+<meta name="color-scheme" content="light dark">
+<script>
+try {
+  var s = localStorage.getItem("color-scheme");
+  if (s === "light" || s === "dark") document.querySelector('meta[name="color-scheme"]').content = s;
+  if (localStorage.getItem("motion") === "off") document.documentElement.dataset.motion = "off";
+} catch (e) {}
+// A page-to-page view transition is running for this load: skip the entry animations.
+addEventListener("pagereveal", function (e) { if (e.viewTransition) document.documentElement.dataset.vt = ""; });
+</script>
+{{- /* Language redirect, before anything is painted. A remembered manual choice
+       ("sitelang") is honoured on every page that has a translation. Without one,
+       Chinese-language browsers are sent from the English page to its Chinese
+       version; the reverse never happens automatically, so a crawler or an English
+       browser following a link to a Chinese page stays on it. */}}
+{{- if .IsTranslated }}
+{{- $urls := dict }}
+{{- range .AllTranslations }}{{ $urls = merge $urls (dict .Lang .RelPermalink) }}{{ end }}
+<script>
+(function () {
+  var urls = {{ $urls }}, cur = {{ .Lang }}, want = null;
+  try { want = localStorage.getItem("sitelang"); } catch (e) {}
+  if (!urls[want]) {
+    want = null;
+    if (cur === "en") {
+      var langs = navigator.languages || [navigator.language || "en"];
+      for (var i = 0; i < langs.length; i++) {
+        if (/^zh/i.test(langs[i])) { want = "zh"; break; }
+        if (/^en/i.test(langs[i])) break;
+      }
+    }
+  }
+  if (want && want !== cur && urls[want] && urls[want] !== location.pathname) {
+    location.replace(urls[want] + location.search + location.hash);
+  }
+})();
+</script>
+{{- end }}
+
+{{- $title := site.Title }}
+{{- if not .IsHome }}{{ $title = printf "%s · %s" .Title site.Title }}{{ end }}
+{{- $description := site.Params.description }}
+{{- if .IsPage }}{{ with .Description | default (.Summary | plainify | htmlUnescape | truncate 160) }}{{ $description = . }}{{ end }}{{ end }}
+<title>{{ $title }}</title>
+<meta name="description" content="{{ $description }}">
+<meta name="author" content="{{ site.Params.realName | default site.Params.author }}">
+<link rel="canonical" href="{{ .Permalink }}">
+{{- if .IsTranslated }}
+{{- range .AllTranslations }}
+<link rel="alternate" hreflang="{{ .Language.Locale | default .Lang }}" href="{{ .Permalink }}">
+{{- end }}
+{{- range where .AllTranslations "Lang" hugo.Sites.Default.Language.Lang }}
+<link rel="alternate" hreflang="x-default" href="{{ .Permalink }}">
+{{- end }}
+{{- end }}
+{{- with site.Home.OutputFormats.Get "rss" }}
+<link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ .RelPermalink }}">
+{{- end }}
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5fafa" data-light="#f5fafa" data-dark="#0b1110">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1110" data-light="#f5fafa" data-dark="#0b1110">
+
+{{- /* Styles: one render-blocking stylesheet, fingerprinted for long-term caching. */}}
+{{- $cssFiles := slice "tokens" "base" "layout" "components" "prose" "motion" }}
+{{- $cssParts := slice }}
+{{- range $cssFiles }}{{ $cssParts = $cssParts | append (resources.Get (printf "css/%s.css" .)) }}{{ end }}
+{{- $css := $cssParts | resources.Concat "css/site.css" | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+{{- /* Hold the first paint (and so the page-to-page view transition) until the top
+       of the page has been parsed. */}}
+<link rel="expect" href="#lead" blocking="render">
+
+{{- $js := resources.Get "js/main.js" | js.Build (dict "format" "esm" "target" "es2022" "minify" hugo.IsProduction) | fingerprint }}
+<script type="module" src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+
+{{- /* Prerender same-site pages when the reader shows intent (hover / touch start).
+       Browsers without Speculation Rules ignore this block. */}}
+<script type="speculationrules">
+{"prerender":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}
+</script>
+
+{{- if .Param "math" }}
+{{- /* MathJax, only on posts with `math: true`. Pinned version + SRI. */}}
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['$', '$'], ['\\(', '\\)']],
+    displayMath: [['$$', '$$'], ['\\[', '\\]']],
+    processEscapes: true,
+    tags: 'ams'
+  },
+  options: { skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code'] }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@{{ site.Params.mathjaxVersion }}/es5/tex-mml-chtml.js"{{ with site.Params.mathjaxIntegrity }} integrity="{{ . }}"{{ end }} crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+{{- end }}
+
+{{ partial "seo.html" (dict "page" . "title" $title "description" $description) }}

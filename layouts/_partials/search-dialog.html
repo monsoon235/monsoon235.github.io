@@ -1,0 +1,6 @@
+{{- /* Native modal dialog: focus trapping, Esc and inertness come from the browser.
+       closedby="any" adds light dismiss; main.js covers browsers without it. */ -}}
+<dialog id="search-dialog" class="search-dialog glass" aria-labelledby="search-dialog-title" closedby="any">
+  <h2 id="search-dialog-title" class="visually-hidden">{{ i18n "search" }}</h2>
+  {{ partial "search-box.html" (dict "id" "search-dialog" "dialog" true) }}
+</dialog>

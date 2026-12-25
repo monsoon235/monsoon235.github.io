@@ -1,0 +1,8 @@
+{{- /* Context: a pager. */ -}}
+{{- if gt .TotalPages 1 }}
+<nav class="pagination" aria-label="{{ i18n "pagination" }}">
+  {{- if .HasPrev }}<a class="button" href="{{ .Prev.URL }}" rel="prev">{{ partial "icon.html" "arrow-left" }}<span>{{ i18n "newer_posts" }}</span></a>{{ end }}
+  <span class="pagination-status">{{ i18n "page_of" (dict "Page" .PageNumber "Total" .TotalPages) }}</span>
+  {{- if .HasNext }}<a class="button" href="{{ .Next.URL }}" rel="next"><span>{{ i18n "older_posts" }}</span>{{ partial "icon.html" "arrow-right" }}</a>{{ end }}
+</nav>
+{{- end }}

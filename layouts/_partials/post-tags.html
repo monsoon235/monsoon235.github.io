@@ -1,0 +1,12 @@
+{{- /* Context: dict "page" "limit". Tag chips for a post. A post borrowed from the
+       other language links to this language's tag page when one exists. */ -}}
+{{- $terms := .page.GetTerms "tags" -}}
+{{- with .limit }}{{ $terms = first . $terms }}{{ end -}}
+{{- with $terms }}
+<ul class="tags" role="list">
+  {{- range . }}
+  {{- $t := or (site.GetPage .Path) . }}
+  <li><a class="tag" href="{{ $t.RelPermalink }}">{{ partial "icon.html" "hash" }}{{ $t.LinkTitle }}</a></li>
+  {{- end }}
+</ul>
+{{- end }}

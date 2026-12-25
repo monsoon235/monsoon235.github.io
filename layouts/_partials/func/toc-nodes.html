@@ -1,0 +1,13 @@
+{{- /* Context: .Fragments.Headings (a tree). Returns the level-2 headings as a flat
+       slice; their level-3 children stay attached under .Headings. */ -}}
+{{- $out := slice -}}
+{{- range . -}}
+  {{- if eq .Level 2 -}}
+    {{- $out = $out | append . -}}
+  {{- else if lt .Level 2 -}}
+    {{- with .Headings -}}
+      {{- range (partial "func/toc-nodes.html" .) }}{{ $out = $out | append . }}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

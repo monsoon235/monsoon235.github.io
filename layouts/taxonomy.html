@@ -1,41 +1,18 @@
-{{- define "main" }}
-
-{{- if .Title }}
-<header class="page-header">
-    <h1>{{ .Title }}</h1>
-    {{- if .Description }}
-    <div class="post-description">
-        {{ .Description }}
-    </div>
-    {{- end }}
+{{ define "main" }}
+{{- $tags := slice }}
+{{- if eq .Data.Plural "tags" }}
+  {{- $tags = partial "func/tags.html" . }}
+{{- else }}
+  {{- range .Data.Terms.ByCount }}{{ $tags = $tags | append (dict "name" .Page.LinkTitle "count" .Count "url" .Page.RelPermalink) }}{{ end }}
+{{- end }}
+<header class="page-head" id="lead">
+  <span class="page-icon enter" style="--i: 0">{{ partial "icon.html" "tag" }}</span>
+  <h1 class="page-title enter" style="--i: 0">{{ .Title }}</h1>
+  <p class="page-sub enter" style="--i: 1">{{ len $tags }}</p>
 </header>
-{{- end }}
-
-{{- $type := .Type }}
-{{- /* On the Chinese site, list ALL tags (English posts included) using the English
-       taxonomy, which already covers every post (each post has an English version). */ -}}
-{{- $terms := .Data.Terms.Alphabetical }}
-{{- if eq site.Language.Lang "zh" }}
-  {{- range hugo.Sites }}{{- if eq .Language.Lang "en" }}
-    {{- with .GetPage (printf "/%s" $type) }}{{ $terms = .Data.Terms.Alphabetical }}{{ end }}
-  {{- end }}{{- end }}
-{{- end }}
-
-<ul class="terms-tags">
-    {{- range $terms }}
-        {{- $name := .Name }}
-        {{- $count := .Count }}
-        {{- /* Prefer this language's term page; fall back to the English one (for tags
-               that only exist on English posts and have no page in this language). */ -}}
-        {{- $href := "" }}
-        {{- with site.GetPage (printf "/%s/%s" $type $name) }}{{ $href = .RelPermalink }}{{ end }}
-        {{- if not $href }}{{ range hugo.Sites }}{{ if eq .Language.Lang "en" }}{{ with .GetPage (printf "/%s/%s" $type $name) }}{{ $href = .RelPermalink }}{{ end }}{{ end }}{{ end }}{{ end }}
-        {{- with $href }}
-        <li>
-            <a href="{{ . }}">{{ $name }} <sup><strong><sup>{{ $count }}</sup></strong></sup> </a>
-        </li>
-        {{- end }}
-    {{- end }}
+<ul class="tag-cloud tag-cloud-large" role="list">
+  {{- range $i, $t := $tags }}
+  <li class="pop" style="--i: {{ $i }}"><a class="tag tag-count" href="{{ $t.url }}">{{ partial "icon.html" "hash" }}{{ $t.name }}<span class="count">{{ $t.count }}</span></a></li>
+  {{- end }}
 </ul>
-
-{{- end }}{{/* end main */ -}}
+{{ end }}

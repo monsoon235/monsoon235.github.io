@@ -1,0 +1,6 @@
+{{- /* A heading may carry a leading icon: `## Title {icon="book"}` (a name from
+       layouts/_partials/icon.html).
+       tabindex="-1" lets in-page links (table of contents) move focus to the heading. */ -}}
+<h{{ .Level }} id="{{ .Anchor }}" tabindex="-1">{{ with .Attributes.icon }}<span class="heading-icon">{{ partial "icon.html" . }}</span>{{ end }}{{ .Text }}
+{{- if ge .Level 2 }} <a class="heading-anchor" href="#{{ .Anchor }}" aria-label="{{ i18n "heading_link" (dict "Title" .PlainText) }}">{{ partial "icon.html" "link" }}</a>{{ end -}}
+</h{{ .Level }}>

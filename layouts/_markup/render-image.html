@@ -1,0 +1,49 @@
+{{- /* Images from the post's own folder get explicit dimensions (no layout shift)
+       and WebP variants; the link opens the untouched original in the lightbox.
+       GIF, SVG and remote images are passed through as they are. */ -}}
+{{- $alt := .PlainText -}}
+{{- $src := .Destination -}}
+{{- $full := .Destination -}}
+{{- $srcset := slice -}}
+{{- $w := 0 }}{{ $h := 0 -}}
+{{- $u := urls.Parse .Destination -}}
+{{- if not $u.IsAbs -}}
+  {{- with .PageInner.Resources.Get (strings.TrimPrefix "./" $u.Path) -}}
+    {{- $res := . -}}
+    {{- $src = .RelPermalink }}{{ $full = .RelPermalink -}}
+    {{- if and (eq .MediaType.MainType "image") (ne .MediaType.SubType "svg") -}}
+      {{- $w = .Width }}{{ $h = .Height -}}
+      {{- if ne .MediaType.SubType "gif" -}}
+        {{- $widths := slice -}}
+        {{- range slice 720 1200 }}{{ if lt . $res.Width }}{{ $widths = $widths | append . }}{{ end }}{{ end -}}
+        {{- $widths = $widths | append (math.Min $res.Width 1800 | int) -}}
+        {{- range $widths -}}
+          {{- with $res.Resize (printf "%dx webp q84" .) -}}
+            {{- $srcset = $srcset | append (printf "%s %dw" .RelPermalink .Width) -}}
+            {{- $src = .RelPermalink -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $img := printf `<img src="%s"` $src -}}
+{{- if gt (len $srcset) 1 }}{{ $img = printf `%s srcset="%s" sizes="(min-width: 50rem) 46rem, 100vw"` $img (delimit $srcset ", ") }}{{ end -}}
+{{- $img = printf `%s alt="%s"` $img (htmlEscape $alt) -}}
+{{- if $w }}{{ $img = printf `%s width="%d" height="%d"` $img $w $h }}{{ end -}}
+{{- if gt .Ordinal 0 }}{{ $img = printf `%s loading="lazy"` $img }}{{ end -}}
+{{- $img = printf `%s decoding="async">` $img -}}
+{{- if .IsBlock -}}
+  {{- $label := cond (ne $alt "") (printf "%s: %s" (i18n "view_image") $alt) (printf "%s %d" (i18n "view_image") (add .Ordinal 1)) -}}
+  {{- $tag := cond (ne .Title "") "figure" "div" -}}
+  {{- printf "<%s class=\"figure\">" $tag | safeHTML -}}
+  {{- if $w -}}
+    <a class="zoom" href="{{ $full }}" data-zoom aria-label="{{ $label }}">{{ $img | safeHTML }}</a>
+  {{- else -}}
+    {{ $img | safeHTML }}
+  {{- end -}}
+  {{- with .Title }}<figcaption>{{ . }}</figcaption>{{ end -}}
+  {{- printf "</%s>" $tag | safeHTML -}}
+{{- else -}}
+  {{- $img | safeHTML -}}
+{{- end -}}

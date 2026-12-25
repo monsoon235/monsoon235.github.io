@@ -1,0 +1,9 @@
+{{ define "main" }}
+<header class="page-head" id="lead">
+  <span class="page-icon enter" style="--i: 0">{{ partial "icon.html" "search" }}</span>
+  <h1 class="page-title enter" style="--i: 0">{{ .Title }}</h1>
+</header>
+<div class="search-page glass enter" style="--i: 1">
+  {{ partial "search-box.html" (dict "id" "search-page") }}
+</div>
+{{ end }}

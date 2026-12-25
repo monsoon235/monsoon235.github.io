@@ -1,0 +1,11 @@
+{{- /* Context: a post. */ -}}
+<ul class="post-meta" role="list">
+  <li>{{ partial "icon.html" "calendar" }}<span class="visually-hidden">{{ i18n "published" }}</span>
+    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format site.Params.dateFormat }}</time></li>
+  {{- if ne (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02") }}
+  <li>{{ partial "icon.html" "pen" }}<span>{{ i18n "updated" }}</span>
+    <time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod.Format site.Params.dateFormat }}</time></li>
+  {{- end }}
+  <li>{{ partial "icon.html" "clock" }}<span>{{ i18n "reading_time" .ReadingTime }}</span></li>
+  <li class="post-words">{{ partial "icon.html" "file" }}{{ i18n "words" (dict "Count" (.WordCount | lang.FormatNumber 0)) }}</li>
+</ul>

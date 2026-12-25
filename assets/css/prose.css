@@ -1,0 +1,257 @@
+@layer prose {
+  .prose {
+    font-size: 1.0625rem;
+    line-height: 1.8;
+    min-inline-size: 0;
+
+    & > * + * { margin-block-start: 1.15em; }
+    & > :first-child { margin-block-start: 0; }
+    & :is(h2, h3, h4) { position: relative; scroll-margin-block-start: 0.5rem; }
+    & h2 { margin-block-start: 2.4em; font-size: var(--step-2); font-weight: 650; letter-spacing: -0.01em; }
+    & h3 { margin-block-start: 1.9em; font-size: 1.2rem; font-weight: 700; }
+    & h4 { margin-block-start: 1.6em; font-size: 1.0625rem; font-weight: 700; }
+    & :is(h2, h3, h4) + * { margin-block-start: 0.7em; }
+
+    & a:not([class]) {
+      text-decoration-color: color-mix(in oklab, currentColor 40%, transparent);
+      &:hover { text-decoration-color: currentColor; text-decoration-thickness: 0.12em; }
+    }
+
+    /* The anchor appears on hover and on keyboard focus, never by layout shift. */
+    & .heading-anchor {
+      display: inline-grid;
+      place-items: center;
+      min-inline-size: 1.5rem;
+      min-block-size: 1.5rem;
+      margin-inline-start: 0.15em;
+      border-radius: var(--radius-s);
+      color: var(--muted);
+      font-size: 0.8em;
+      vertical-align: middle;
+      opacity: 0;
+      &:focus-visible { opacity: 1; }
+    }
+    & :is(h2, h3, h4):hover .heading-anchor { opacity: 1; }
+    @media (hover: none) {
+      & .heading-anchor { opacity: 0.6; }
+    }
+
+    & :is(ul, ol) { padding-inline-start: 1.4em; }
+    & li + li, & li > :is(ul, ol) { margin-block-start: 0.35em; }
+    & li::marker { color: var(--muted); }
+
+    & blockquote {
+      margin-inline: 0;
+      padding: 0.75rem 1.15rem;
+      border-inline-start: 3px solid var(--outline);
+      border-radius: 0 var(--radius-m) var(--radius-m) 0;
+      background: var(--hover);
+      & > * + * { margin-block-start: 0.7em; }
+    }
+
+    & hr { block-size: 1px; margin-block: 2.5em; border: 0; background: var(--line); }
+
+    & :not(pre) > code {
+      padding: 0.12em 0.4em;
+      border-radius: 0.4em;
+      background: var(--hover);
+      font-size: 0.88em;
+      overflow-wrap: anywhere;
+    }
+
+    & kbd {
+      padding: 0.1em 0.45em;
+      border: 1px solid var(--line-strong);
+      border-block-end-width: 2px;
+      border-radius: 0.4em;
+      font-size: 0.85em;
+    }
+
+    /* Images */
+    & .figure { margin-inline: 0; }
+    & .figure img, & > p > img {
+      margin-inline: auto;
+      border-radius: var(--radius-m);
+    }
+    & .zoom { display: block; inline-size: fit-content; max-inline-size: 100%; margin-inline: auto; border-radius: var(--radius-m); cursor: zoom-in; }
+    & .zoom img { box-shadow: var(--shadow-m); background: var(--surface-container-lowest); }
+    & figcaption { margin-block-start: 0.6em; color: var(--muted); font-size: var(--step--1); text-align: center; }
+
+    /* Tables scroll inside their own region, never the page. */
+    & .table-wrapper {
+      max-inline-size: 100%;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-m);
+      background: var(--glass-strong);
+    }
+    & table { inline-size: 100%; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.55; }
+    & :is(th, td) { padding: 0.55rem 0.9rem; border-block-end: 1px solid var(--line); text-align: start; }
+    & th { background: var(--surface-container-high); font-weight: 700; white-space: nowrap; }
+    & tbody tr:last-child td { border-block-end: 0; }
+    & .ta-center { text-align: center; }
+    & .ta-right { text-align: end; }
+
+    /* Display maths may be wider than the column. */
+    & mjx-container[display="true"] { max-inline-size: 100%; overflow-x: auto; overflow-y: hidden; padding-block: 0.25rem; }
+
+    & .social { justify-content: flex-start; }
+    & .social-link {
+      background: var(--surface-container-low);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* ---------- Code blocks ---------- */
+  .code-block {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: var(--code-bg);
+    overflow: clip;
+  }
+  .code-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-block-size: 2.25rem;
+    padding-inline: 1rem 0.35rem;
+    border-block-end: 1px solid var(--line);
+  }
+  .code-lang {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .copy { position: relative; display: inline-flex; align-items: center; }
+  .copy-button {
+    display: grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-s);
+    background: none;
+    color: var(--muted);
+    &:hover { color: var(--text); background: var(--hover); }
+    & .icon { grid-area: 1 / 1; inline-size: 1.05rem; block-size: 1.05rem; }
+    /* Two stacked icons: copy, and a check that pops in on success. */
+    & .icon:last-child { scale: 0; opacity: 0; color: var(--primary); }
+    &[data-copied] .icon:first-child { scale: 0; opacity: 0; }
+    &[data-copied] .icon:last-child { scale: 1; opacity: 1; }
+    &[data-failed] { color: var(--syn-del); }
+  }
+  .copy .tip {
+    position: absolute;
+    inset-inline-end: calc(100% + 0.4rem);
+    padding: 0.15rem 0.55rem;
+    border-radius: var(--radius-s);
+    background: var(--text);
+    color: var(--bg);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .copy:has([data-copied], [data-failed]) .tip { opacity: 1; }
+
+  .chroma {
+    margin: 0;
+    padding: 0.85rem 0;
+    overflow: auto;
+    font-size: 0.875rem;
+    line-height: 1.65;
+    tab-size: 4;
+    counter-reset: line;
+    scrollbar-width: thin;
+    &:focus-visible { outline-offset: -2px; }
+    & code { display: block; inline-size: max-content; min-inline-size: 100%; box-sizing: border-box; }
+    & .line { display: block; padding-inline: 1rem; }
+    /* Line numbers for blocks of four lines or more; generated, so never copied
+       and (empty alt text) never read out. */
+    & code:has(.line:nth-child(4)) .line {
+      padding-inline-start: 0;
+      &::before {
+        counter-increment: line;
+        content: counter(line);
+        content: counter(line) / "";
+        display: inline-block;
+        inline-size: 2.6rem;
+        margin-inline-end: 1rem;
+        color: var(--syn-comment);
+        opacity: 0.75;
+        text-align: end;
+        user-select: none;
+      }
+    }
+    & .hl { display: block; background: var(--hover); }
+
+    & :is(.c, .ch, .cm, .c1, .cs, .cp, .cpf) { color: var(--syn-comment); font-style: italic; }
+    & :is(.k, .kc, .kd, .kn, .kp, .kr, .nt, .ow) { color: var(--syn-keyword); font-weight: 600; }
+    & :is(.kt, .nc, .nn) { color: var(--syn-type); }
+    & :is(.s, .sa, .sb, .sc, .dl, .sd, .s2, .se, .sh, .si, .sx, .sr, .s1, .ss) { color: var(--syn-string); }
+    & :is(.m, .mb, .mf, .mh, .mi, .il, .mo, .no) { color: var(--syn-number); }
+    & :is(.nf, .fm, .nd) { color: var(--syn-func); }
+    & :is(.na, .nb, .bp, .nv, .vc, .vg, .vi, .nl) { color: var(--syn-attr); }
+    & .gd { color: var(--syn-del); }
+    & .gi { color: var(--syn-string); }
+    & :is(.gh, .gu) { color: var(--syn-func); font-weight: 700; }
+    & .ge { font-style: italic; }
+    & .gs { font-weight: 700; }
+  }
+
+  /* ---------- Publications (about page) ---------- */
+  .publications { display: grid; gap: 0.75rem; }
+  .prose .publications { padding: 0; & > li { margin: 0; } }
+  /* The card sits inside its list item, so the scroll reveal (on the item) and
+     the hover lift (on the card) never fight over the same property. */
+  .publication {
+    position: relative;
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.95rem 1.15rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-m);
+    background: var(--glass-strong);
+    box-shadow: var(--shadow-s);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    /* State layer, as on the post cards. */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--on-surface);
+      opacity: 0;
+      pointer-events: none;
+    }
+    &:hover::before { opacity: 0.04; }
+    &:hover { border-color: var(--line-strong); box-shadow: var(--shadow-l); }
+  }
+  .pub-title { font-size: var(--step-0); font-weight: 700; }
+  .pub-authors, .pub-venue, .pub-note { color: var(--muted); }
+  .pub-authors strong { color: var(--text); font-weight: 700; }
+  .pub-note { font-size: 0.8125rem; }
+  .pub-venue { display: flex; align-items: baseline; gap: 0.4rem; & .icon { flex: none; align-self: center; } }
+  .pub-links { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-block-start: 0.45rem; }
+  /* Leading icon of a section heading (## Title {icon="name"}), in a tonal container. */
+  .heading-icon {
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2rem;
+    block-size: 2rem;
+    margin-inline-end: 0.6rem;
+    border-radius: var(--radius-m);
+    background: var(--secondary-container);
+    color: var(--on-secondary-container);
+    font-size: 1rem;
+    vertical-align: -0.28em;
+  }
+}

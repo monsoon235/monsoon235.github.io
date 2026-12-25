@@ -1,0 +1,8 @@
+{{- /* Context: a page. Returns the page to switch languages to: this page's
+       translation when it has one, otherwise the other language's home page. */ -}}
+{{- $target := false -}}
+{{- range first 1 .Translations }}{{ $target = . }}{{ end -}}
+{{- if not $target -}}
+  {{- range first 1 site.Home.Translations }}{{ $target = . }}{{ end -}}
+{{- end -}}
+{{- return $target -}}

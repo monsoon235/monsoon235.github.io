@@ -1,0 +1,17 @@
+{{- /* Context: dict "page" "label" (id of the element naming the list). */ -}}
+{{- $nodes := partial "func/toc-nodes.html" .page.Fragments.Headings -}}
+<nav class="toc" aria-labelledby="{{ .label }}" data-toc>
+  <ol>
+    {{- range $nodes }}
+    <li><a href="#{{ .ID }}">{{ .Title | safeHTML }}</a>
+      {{- with .Headings }}
+      <ol>
+        {{- range . }}
+        <li><a href="#{{ .ID }}">{{ .Title | safeHTML }}</a></li>
+        {{- end }}
+      </ol>
+      {{- end }}
+    </li>
+    {{- end }}
+  </ol>
+</nav>

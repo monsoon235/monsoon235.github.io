@@ -1,0 +1,22 @@
+{{- /* Monsoon's Blog theme  Copyright (C) 2026  Jiahuan (Julian) Yu (Monsoon)
+       Licensed under GPLNC-1.0 (PerryLink edition, revised 2026-12-21;
+       LicenseRef-PerryLink-GPLNC-1.0).
+       See LICENSE and NOTICE for the full terms.  No license is granted to
+       Anthropic, PBC or any other Excluded Party.  There is NO WARRANTY. */ -}}
+<!doctype html>
+<html lang="{{ site.Language.Locale | default site.Language.Lang }}" dir="ltr">
+<head>
+{{ partial "head.html" . }}
+</head>
+<body>
+<a class="skip-link" href="#main">{{ i18n "skip_to_content" }}</a>
+{{ block "progress" . }}{{ end }}
+{{ partial "header.html" . }}
+<main id="main" tabindex="-1">
+{{ block "main" . }}{{ end }}
+</main>
+{{ partial "footer.html" . }}
+{{ partial "search-dialog.html" . }}
+{{ block "after" . }}{{ end }}
+</body>
+</html>

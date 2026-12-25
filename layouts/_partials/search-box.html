@@ -1,0 +1,31 @@
+{{- /* The search UI, used by the dialog and by /search/. Context: dict "id" "dialog".
+       Results are built by assets/js/main.js from the per-language JSON index. */ -}}
+{{- $id := .id -}}
+<search class="search" data-search
+  data-index="{{ with site.Home.OutputFormats.Get "json" }}{{ .RelPermalink }}{{ end }}"
+  data-t-hint="{{ i18n "search_hint" }}"
+  data-t-failed="{{ i18n "search_failed" }}"
+  data-t-none="{{ i18n "search_none" }}"
+  data-t-one="{{ i18n "search_count" 1 }}"
+  data-t-other="{{ replace (i18n "search_count" 7) "7" "{n}" }}">
+  <form class="search-form" action="{{ "search/" | relLangURL }}" method="get">
+    <label class="visually-hidden" for="{{ $id }}-input">{{ i18n "search" }}</label>
+    {{ partial "icon.html" "search" }}
+    <input id="{{ $id }}-input" class="search-input" name="q" type="search" placeholder="{{ i18n "search_placeholder" }}"
+      autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" autofocus>
+    {{- if .dialog }}
+    <button type="button" class="tool search-close" command="close" commandfor="search-dialog" aria-label="{{ i18n "close" }}">{{ partial "icon.html" "x" }}</button>
+    {{- end }}
+  </form>
+  {{- /* Lives inside the dialog: the page behind a modal is inert, so a status
+         region out there would never be announced. */}}
+  <p class="search-status" role="status">{{ i18n "search_hint" }}</p>
+  <ol class="search-results"></ol>
+  <template>
+    <li><a class="hit">
+      <span class="hit-title"></span>
+      <span class="hit-meta"><time></time><span class="hit-tags"></span></span>
+      <span class="hit-snippet"></span>
+    </a></li>
+  </template>
+</search>

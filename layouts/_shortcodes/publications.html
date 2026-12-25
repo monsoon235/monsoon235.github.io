@@ -1,12 +1,30 @@
-{{- /* Renders the publication list from data/publications.yaml.
-       Replaces Hexo's {% publications %} tag (hexo-tag-publications). */ -}}
-<ol class="publications">
-{{- range hugo.Data.publications }}
-  <li class="publication">
-    <span class="pub-title"><strong>{{ .title }}</strong></span><br>
-    <span class="pub-authors">{{ .authors }}</span><br>
-    <span class="pub-venue"><em>{{ .venue }}</em>{{ with .year }}, {{ . }}{{ end }}</span>
-    {{- if .link }} &nbsp;<a class="pub-link" href="{{ .link }}" target="_blank" rel="noopener">[{{ .linkname | default "Link" }}]</a>{{ end }}
+{{- /* Publication list for the About page, from data/publications.yaml.
+       The site owner's name (params.publicationName) is set in bold in every
+       author list; `note` holds a footnote such as an equal-contribution mark. */ -}}
+{{- $me := site.Params.publicationName -}}
+<ol class="publications" role="list">
+{{- range $i, $pub := hugo.Data.publications }}
+  {{- $authors := htmlEscape $pub.authors }}
+  {{- with $me }}{{ $authors = replace $authors (htmlEscape .) (printf "<strong>%s</strong>" (htmlEscape .)) }}{{ end }}
+  <li class="reveal" style="--i: {{ $i }}">
+    <div class="publication">
+      <p class="pub-title">{{ $pub.title }}</p>
+      <p class="pub-authors">{{ $authors | safeHTML }}</p>
+      <p class="pub-venue">{{ partial "icon.html" "book" }}<span><cite>{{ $pub.venue }}</cite>{{ with $pub.year }}, {{ . }}{{ end }}</span></p>
+      {{- with $pub.note }}
+      <p class="pub-note">{{ . }}</p>
+      {{- end }}
+      {{- with $pub.links }}
+      <p class="pub-links">
+        {{- range . }}
+        {{- $icon := "globe" }}
+        {{- if findRE `^https?://(www\.)?github\.com/` .url }}{{ $icon = "github" }}
+        {{- else if findRE `(\.pdf($|[?#])|arxiv\.org/)` .url }}{{ $icon = "file" }}{{ end }}
+        <a class="tag" href="{{ .url }}" rel="noopener">{{ partial "icon.html" (.icon | default $icon) }}{{ .name }}</a>
+        {{- end }}
+      </p>
+      {{- end }}
+    </div>
   </li>
 {{- end }}
 </ol>

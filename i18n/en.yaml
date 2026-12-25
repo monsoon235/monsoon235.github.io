@@ -1,0 +1,63 @@
+skip_to_content: Skip to content
+primary_nav: Primary
+search: Search
+search_placeholder: Search posts…
+search_hint: Type to search titles, tags and text.
+search_failed: The search index could not be loaded.
+search_none: No posts match.
+search_count:
+  one: "1 result"
+  other: "{{ .Count }} results"
+close: Close
+switch_to_dark: Switch to dark theme
+switch_to_light: Switch to light theme
+pause_motion: Pause animation
+play_motion: Play animation
+switch_language: 切换到中文
+read_translation: 阅读中文版
+all_posts: All posts
+browse_tags: Browse by tag
+all_tags: All tags
+about_me: About me
+posts: Posts
+posts_count:
+  one: "1 post"
+  other: "{{ .Count }} posts"
+published: Published
+updated: Updated
+reading_time:
+  one: "1 min read"
+  other: "{{ .Count }} min read"
+words: "{{ .Count }} words"
+toc: On this page
+previous_post: Previous
+next_post: Next
+back_to_top: Back to top
+copy_code: Copy code
+copied: Copied
+copy_failed: Copy failed
+heading_link: "Link to this section: {{ .Title }}"
+view_image: View image full size
+image: Image
+feed: RSS feed
+source: Source
+not_found_title: Page not found
+not_found_text: The page you are looking for has moved, or never existed.
+not_found_home: Back to the home page
+table: Table
+pagination: Pagination
+newer_posts: Newer
+older_posts: Older
+page_of: "Page {{ .Page }} of {{ .Total }}"
+license_title: Copyright and license
+license_line: "© {{ .Year }} {{ .Author }}. This post is licensed under {{ .License }}."
+license_by: "Attribution: credit the author, link to this page and name the license."
+license_nc: "NonCommercial: no commercial use."
+license_sa: "ShareAlike: adaptations must be shared under this same license."
+license_noclaude: "You may not let Claude or any other Anthropic AI tool access or process this post, and Anthropic receives no rights to it."
+license_custom: "A custom license, not a Creative Commons license."
+license_text_en: License text
+license_text_zh: 许可证中文文本
+license_posts: "Posts:"
+license_code: "Everything else:"
+archive: Archive

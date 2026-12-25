@@ -1,0 +1,35 @@
+{{ define "main" }}
+<section class="hero" id="lead">
+  {{- with resources.Get site.Params.avatar }}
+  {{- $small := .Fill "160x160 webp q88" }}{{ $large := .Fill "320x320 webp q88" }}
+  <div class="avatar-ring enter" style="--i: 0">
+    <img class="avatar" src="{{ $small.RelPermalink }}" srcset="{{ $small.RelPermalink }} 1x, {{ $large.RelPermalink }} 2x" alt="" width="128" height="128" fetchpriority="high">
+  </div>
+  {{- end }}
+  <h1 class="hero-title enter" style="--i: 1">{{ site.Params.author }}</h1>
+  {{- with site.Params.realName }}
+  <p class="hero-name enter" style="--i: 2">{{ . }}</p>
+  {{- end }}
+  <p class="hero-tagline enter" style="--i: 3">{{ site.Params.tagline }}</p>
+  {{ partial "social-links.html" . }}
+  <p class="hero-actions enter" style="--i: 5">
+    <a class="button button-primary" href="{{ "about/" | relURL }}">{{ partial "icon.html" "user" }}{{ i18n "about_me" }}</a>
+    <a class="button" href="{{ "posts/" | relLangURL }}">{{ partial "icon.html" "pen" }}{{ i18n "all_posts" }}</a>
+    <a class="button" href="{{ "archives/" | relLangURL }}">{{ partial "icon.html" "archive" }}{{ i18n "archive" }}</a>
+  </p>
+</section>
+
+{{- with first site.Params.homeTags (partial "func/tags.html" .) }}
+<section class="section">
+  <div class="section-head">
+    <h2>{{ partial "icon.html" "tag" }}{{ i18n "browse_tags" }}</h2>
+    <a class="more" href="{{ "tags/" | relLangURL }}">{{ i18n "all_tags" }}{{ partial "icon.html" "arrow-right" }}</a>
+  </div>
+  <ul class="tag-cloud reveal" role="list">
+    {{- range . }}
+    <li><a class="tag tag-count" href="{{ .url }}">{{ partial "icon.html" "hash" }}{{ .name }}<span class="count">{{ .count }}</span></a></li>
+    {{- end }}
+  </ul>
+</section>
+{{- end }}
+{{ end }}

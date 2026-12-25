@@ -1,0 +1,123 @@
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 100%;
+    line-height: 1.65;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    accent-color: var(--primary);
+    scrollbar-color: color-mix(in oklab, var(--text) 45%, transparent) transparent;
+    scrollbar-gutter: stable;
+    /* In-page targets stop below the sticky header. */
+    scroll-padding-block-start: 5.5rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    min-block-size: 100dvb;
+    display: flex;
+    flex-direction: column;
+    overflow-wrap: break-word;
+  }
+
+  :where(h1, h2, h3, h4, h5, h6) {
+    margin: 0;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  :where(p, li, blockquote, figcaption, dd) { text-wrap: pretty; }
+  :where(p) { margin: 0; }
+  :where(ul, ol)[role="list"] { margin: 0; padding: 0; list-style: none; }
+
+  :where(a) {
+    color: var(--primary);
+    text-decoration-thickness: 0.08em;
+    text-underline-offset: 0.22em;
+  }
+
+  :where(img, svg, video, iframe) {
+    display: block;
+    max-inline-size: 100%;
+  }
+  :where(img, video) { block-size: auto; }
+
+  :where(button, input) {
+    font: inherit;
+    color: inherit;
+  }
+  :where(button) { cursor: pointer; }
+
+  :where(code, kbd, samp, pre) { font-family: var(--font-mono); }
+
+  .icon {
+    display: inline-block;
+    inline-size: 1.2em;
+    block-size: 1.2em;
+    flex: none;
+    vertical-align: -0.22em;
+  }
+
+  :where(a, button, summary, input, [tabindex="0"]):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+  /* <main> and headings take programmatic focus only (skip link, in-page links). */
+  :where(main, h1, h2, h3, h4, h5, h6)[tabindex="-1"]:focus { outline: none; }
+
+  ::selection { background: color-mix(in oklab, var(--primary) 24%, transparent); }
+
+  [hidden] { display: none !important; }
+
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  .skip-link {
+    position: fixed;
+    inset-block-start: 0.75rem;
+    inset-inline-start: 0.75rem;
+    z-index: 100;
+    padding: 0.6rem 1rem;
+    border-radius: var(--radius-pill);
+    background: var(--primary);
+    color: var(--on-primary);
+    font-weight: 600;
+    text-decoration: none;
+    translate: 0 -200%;
+    &:focus-visible { translate: 0; }
+  }
+
+  /* Glass: the shared frosted surface. */
+  .glass {
+    background: var(--glass);
+    border: 1px solid var(--glass-line);
+    box-shadow: var(--shadow-m), inset 0 1px 0 var(--glass-shine);
+    -webkit-backdrop-filter: blur(var(--blur)) saturate(1.7);
+    backdrop-filter: blur(var(--blur)) saturate(1.7);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass { background: var(--glass-strong); }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass {
+      background: var(--surface-container-low);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  @media (forced-colors: active) {
+    .glass { border-color: CanvasText; }
+  }
+}

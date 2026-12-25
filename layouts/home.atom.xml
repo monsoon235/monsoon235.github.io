@@ -1,6 +1,5 @@
-{{- /* /atom.xml — the old Hexo feed URL, kept for backward compatibility.
-       Serves the same posts as Hugo's built-in /index.xml feed. Only enabled on the
-       home page (see [outputs] in hugo.toml), so this only handles the home feed. */ -}}
+{{- /* /atom.xml: the feed URL of the old Hexo site, kept so existing subscriptions
+       keep working. Same posts as Hugo's built-in /index.xml (see [outputs] in hugo.toml). */ -}}
 {{- $limit := site.Config.Services.RSS.Limit -}}
 {{- $pages := where site.RegularPages "Type" "in" site.Params.mainSections -}}
 {{- if and (ge $limit 1) (gt (len $pages) $limit) -}}{{- $pages = first $limit $pages -}}{{- end -}}

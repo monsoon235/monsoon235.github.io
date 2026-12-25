@@ -1,0 +1,4 @@
+{{- /* Returns the name for copyright lines: real name with the nickname. */ -}}
+{{- $owner := site.Params.author -}}
+{{- with site.Params.realName }}{{ $owner = printf "%s (%s)" . site.Params.author }}{{ end -}}
+{{- return $owner -}}

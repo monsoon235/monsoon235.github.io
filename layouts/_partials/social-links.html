@@ -1,0 +1,9 @@
+<ul class="social" role="list">
+  {{- range $i, $s := site.Params.social }}
+  <li style="--i: {{ $i }}">
+    <a class="social-link glass" href="{{ $s.url }}"{{ if not (strings.HasPrefix $s.url "mailto:") }} rel="me noopener"{{ end }} aria-label="{{ $s.name }}">
+      {{- partial "icon.html" $s.icon -}}
+    </a>
+  </li>
+  {{- end }}
+</ul>

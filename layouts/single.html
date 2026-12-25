@@ -1,68 +1,74 @@
-{{- define "main" }}
+{{ define "progress" }}{{ if eq .Type "posts" }}<div class="progress" aria-hidden="true"><i></i></div>{{ end }}{{ end }}
 
-<article class="post-single">
-  <header class="post-header">
-    {{ partial "breadcrumbs.html" . }}
-    <h1 class="post-title entry-hint-parent">
-      {{ .Title }}
-      {{- if .Draft }}
-      <span class="entry-hint" title="Draft">
-        <svg xmlns="http://www.w3.org/2000/svg" height="35" viewBox="0 -960 960 960" fill="currentColor">
-          <path
-            d="M160-410v-60h300v60H160Zm0-165v-60h470v60H160Zm0-165v-60h470v60H160Zm360 580v-123l221-220q9-9 20-13t22-4q12 0 23 4.5t20 13.5l37 37q9 9 13 20t4 22q0 11-4.5 22.5T862.09-380L643-160H520Zm300-263-37-37 37 37ZM580-220h38l121-122-18-19-19-18-122 121v38Zm141-141-19-18 37 37-18-19Z" />
-        </svg>
-      </span>
-      {{- end }}
-    </h1>
-    {{- if .Description }}
-    <div class="post-description">
-      {{ .Description }}
-    </div>
+{{ define "main" }}
+{{- $isPost := eq .Type "posts" }}
+{{- $content := .Content }}
+{{- $hasToc := and $isPost (ge (len (partial "func/toc-nodes.html" .Fragments.Headings)) 2) }}
+<article class="post{{ if $hasToc }} has-toc{{ end }}">
+  <header class="post-head" id="lead">
+    {{- if $isPost }}
+    <div class="enter" style="--i: 0">{{ partial "post-meta.html" . }}</div>
     {{- end }}
-    {{- if not (.Param "hideMeta") }}
-    <div class="post-meta">
-      {{- partial "post_meta.html" . -}}
-      {{- partial "translation_list.html" . -}}
-      {{- partial "edit_post.html" . -}}
-      {{- partial "post_canonical.html" . -}}
+    <h1 class="post-title"{{ if $isPost }} style="view-transition-name: {{ partial "func/vt-name.html" . }}"{{ end }}>{{ .Title }}</h1>
+    {{- if $isPost }}
+    <div class="post-head-extra enter" style="--i: 2">
+      {{ partial "post-tags.html" (dict "page" .) }}
+      {{- range .Translations }}
+      {{- $locale := .Language.Locale | default .Lang }}
+      <a class="translation" href="{{ .RelPermalink }}" lang="{{ $locale }}" hreflang="{{ $locale }}" data-set-lang="{{ .Lang }}">{{ partial "icon.html" "globe" }}<span>{{ i18n "read_translation" }}</span></a>
+      {{- end }}
     </div>
     {{- end }}
   </header>
-  {{- $isHidden := (.Param "cover.hiddenInSingle") | default (.Param "cover.hidden") | default false }}
-  {{- partial "cover.html" (dict "cxt" . "IsSingle" true "isHidden" $isHidden) }}
-  {{- if (.Param "ShowToc") }}
-  {{- partial "toc.html" . }}
-  {{- end }}
 
-  {{- if .Content }}
-  <div class="post-content md-content">
-    {{- if not (.Param "disableAnchoredHeadings") }}
-    {{- partial "anchored_headings.html" .Content -}}
-    {{- else }}{{ .Content }}{{ end }}
-  </div>
-  {{- end }}
-
-  {{- partial "extend_post_content.html" . }}
-
-  <footer class="post-footer">
-    {{- $tags := .Language.Params.Taxonomies.tag | default "tags" }}
-    <ul class="post-tags">
-      {{- range ($.GetTerms $tags) }}
-      {{- /* RelPermalink so tag links carry no hardcoded domain. */ -}}
-      <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
-      {{- end }}
-    </ul>
-    {{- if (.Param "ShowPostNavLinks") }}
-    {{- partial "post_nav_links.html" . }}
+  <div class="post-layout">
+    {{- if $hasToc }}
+    {{- /* The table of contents is rendered twice and CSS shows exactly one:
+           a collapsed disclosure on narrow screens, a sticky sidebar on wide ones. */}}
+    <details class="toc-inline glass">
+      <summary><span id="toc-inline-title">{{ i18n "toc" }}</span>{{ partial "icon.html" "list" }}</summary>
+      {{ partial "toc.html" (dict "page" . "label" "toc-inline-title") }}
+    </details>
     {{- end }}
-    {{- if (and site.Params.ShowShareButtons (ne .Params.disableShare true)) }}
-    {{- partial "share_icons.html" . -}}
+    <div class="prose enter" style="--i: 3">
+      {{ $content }}
+    </div>
+    {{- if $hasToc }}
+    <aside class="toc-side">
+      <p class="toc-title" id="toc-side-title">{{ i18n "toc" }}</p>
+      {{ partial "toc.html" (dict "page" . "label" "toc-side-title") }}
+    </aside>
+    {{- end }}
+  </div>
+
+  {{- if $isPost }}
+  <footer class="post-foot">
+    {{ partial "license-note.html" . }}
+    {{- if or .PrevInSection .NextInSection }}
+    <nav class="post-nav" aria-label="{{ i18n "posts" }}">
+      {{- with .PrevInSection }}
+      <a class="post-nav-link glass" href="{{ .RelPermalink }}" rel="prev">
+        <span class="post-nav-label">{{ partial "icon.html" "arrow-left" }}{{ i18n "previous_post" }}</span>
+        <span class="post-nav-title">{{ .Title }}</span>
+      </a>
+      {{- end }}
+      {{- with .NextInSection }}
+      <a class="post-nav-link post-nav-next glass" href="{{ .RelPermalink }}" rel="next">
+        <span class="post-nav-label">{{ i18n "next_post" }}{{ partial "icon.html" "arrow-right" }}</span>
+        <span class="post-nav-title">{{ .Title }}</span>
+      </a>
+      {{- end }}
+    </nav>
     {{- end }}
   </footer>
-
-  {{- if (.Param "comments") }}
-  {{- partial "comments.html" . }}
   {{- end }}
 </article>
+{{ end }}
 
-{{- end }}{{/* end main */}}
+{{ define "after" }}
+<button type="button" class="to-top glass" data-to-top aria-label="{{ i18n "back_to_top" }}">{{ partial "icon.html" "arrow-up" }}</button>
+<dialog id="lightbox" class="lightbox" aria-label="{{ i18n "image" }}" closedby="any">
+  <img alt="">
+  <button type="button" class="tool lightbox-close glass" command="close" commandfor="lightbox" aria-label="{{ i18n "close" }}" autofocus>{{ partial "icon.html" "x" }}</button>
+</dialog>
+{{ end }}

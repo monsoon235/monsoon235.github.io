@@ -1,0 +1,211 @@
+/* Motion. Colour and opacity transitions are for everyone; anything that moves is
+   opted into under `prefers-reduced-motion: no-preference`. Scroll-linked effects
+   sit behind @supports and simply do not happen elsewhere. */
+
+/* Page-to-page transitions where the browser supports them (same-origin
+   navigations cross-fade and the post title morphs between list and article).
+   Browsers without them fall back to the entry animations below. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
+
+@keyframes enter { from { opacity: 0; translate: 0 1.25rem; filter: blur(8px); } }
+@keyframes pop { from { opacity: 0; scale: 0.7; } }
+@keyframes reveal { from { opacity: var(--reveal-from, 1); translate: 0 2.25rem; scale: 0.965; } }
+@keyframes spin { to { rotate: 1turn; } }
+@keyframes ripple { from { scale: 0; opacity: 0.16; } to { scale: 1; opacity: 0; } }
+@keyframes float { 50% { translate: 0 -0.75rem; } }
+@keyframes grow-x { from { scale: 0 1; } to { scale: 1 1; } }
+@keyframes island-rise { from { background-color: transparent; border-color: transparent; box-shadow: none; } }
+@keyframes hero-away { to { translate: 0 3.5rem; scale: 0.95; } }
+@keyframes vt-out { to { opacity: 0; translate: 0 -0.75rem; } }
+@keyframes vt-in { from { opacity: 0; translate: 0 1rem; } }
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--tx, 50%) var(--ty, 0%)); }
+  to { clip-path: circle(var(--tr, 150dvmax) at var(--tx, 50%) var(--ty, 0%)); }
+}
+
+@layer motion {
+  /* ---------- For everyone: colour and opacity ---------- */
+  :where(a, button, .tag, .tool, .button, .hit) {
+    transition: color var(--dur-1), background-color var(--dur-1), border-color var(--dur-1), box-shadow var(--dur-2);
+  }
+  .card::before, .publication::before, .heading-anchor, .copy .tip { transition: opacity var(--dur-2); }
+  .card, .publication, .post-nav-link { transition: border-color var(--dur-2), box-shadow var(--dur-2); }
+  .card-arrow { transition: opacity var(--dur-2); }
+  .row { transition: background-color var(--dur-1); }
+  .to-top { transition: opacity var(--dur-2), visibility var(--dur-2), color var(--dur-1); }
+  .copy-button .icon { transition: opacity var(--dur-1); }
+
+  /* Scroll-linked, no movement: the reading progress bar and the header islands
+     turning from flat to glass as content slides under them. */
+  @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+    .progress i {
+      animation: grow-x linear both;
+      animation-timeline: scroll(root block);
+    }
+    .brand, .tools {
+      animation: island-rise linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 7rem;
+    }
+    @media (width >= 44rem) {
+      .site-nav {
+        animation: island-rise linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 7rem;
+      }
+    }
+  }
+
+  /* ---------- Movement ---------- */
+  @media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+
+    .skip-link { transition: translate var(--dur-2) var(--ease-out); }
+
+    /* Hover and press feedback */
+    .card, .publication, .post-nav-link {
+      transition: translate var(--dur-3) var(--ease-spring), border-color var(--dur-2), box-shadow var(--dur-2);
+    }
+    .card-arrow { transition: opacity var(--dur-2), translate var(--dur-3) var(--ease-spring); }
+    .button, .tag, .social-link {
+      transition: translate var(--dur-3) var(--ease-spring), scale var(--dur-3) var(--ease-spring),
+        color var(--dur-1), background-color var(--dur-1), border-color var(--dur-1), box-shadow var(--dur-2);
+    }
+    .tool, .copy-button { transition: scale var(--dur-3) var(--ease-spring), color var(--dur-1), background-color var(--dur-1); }
+    .row { transition: translate var(--dur-2) var(--ease-out), background-color var(--dur-1); }
+    .row::before { transition: scale var(--dur-3) var(--ease-spring), background-color var(--dur-1); }
+    :is(.button, .more, .post-nav-label) .icon { transition: translate var(--dur-2) var(--ease-out); }
+    .zoom img { transition: scale var(--dur-3) var(--ease-out); }
+    .toc-inline summary .icon { transition: rotate var(--dur-2) var(--ease-out); }
+    .toc-side .toc::before { transition: translate var(--dur-3) var(--ease-out), block-size var(--dur-3) var(--ease-out); }
+    .to-top { transition: opacity var(--dur-2), visibility var(--dur-2), translate var(--dur-3) var(--ease-spring), color var(--dur-1); }
+    .copy-button .icon { transition: scale var(--dur-3) var(--ease-spring), opacity var(--dur-1); }
+
+    @media (hover: hover) and (pointer: fine) {
+      .card:hover, .post-nav-link:hover { translate: 0 -2px; }
+      .publication:hover { translate: 0 -3px; }
+      .button:hover, .tag:hover { translate: 0 -2px; }
+      .social-link:hover { translate: 0 -3px; scale: 1.08; }
+      .row:hover { translate: 0.3rem 0; }
+      .zoom:hover img { scale: 1.012; }
+      :is(.button, .more):hover .icon, .post-nav-next:hover .post-nav-label .icon { translate: 0.2rem 0; }
+      .post-nav-link:not(.post-nav-next):hover .post-nav-label .icon { translate: -0.2rem 0; }
+    }
+    .button:active, .tool:active, .copy-button:active, .social-link:active { scale: 0.92; translate: 0; }
+
+    /* The sun / moon swaps with a small spin. */
+    .theme-state {
+      transition: rotate var(--dur-3) var(--ease-spring), scale var(--dur-3) var(--ease-spring), opacity var(--dur-2);
+      @starting-style { rotate: -90deg; scale: 0.4; opacity: 0; }
+    }
+
+    /* Entry: content rises out of a blur, staggered by --i (set in the markup).
+       Skipped when the browser is already running a page-to-page view transition
+       (the inline script in <head> sets data-vt for that page load). */
+    :root:not([data-vt]) :is(.enter, .card) {
+      animation: enter var(--dur-4) var(--ease-out) backwards;
+      animation-delay: calc(min(var(--i, 0), 10) * 65ms);
+    }
+    :root:not([data-vt]) .hero .social-link {
+      animation: enter var(--dur-4) var(--ease-out) backwards;
+      animation-delay: calc((4 + var(--i, 0)) * 65ms);
+    }
+    :root:not([data-vt]) .pop {
+      animation: pop var(--dur-4) var(--ease-spring) backwards;
+      animation-delay: calc(min(var(--i, 0), 40) * 22ms);
+    }
+    .search-results li {
+      animation: enter var(--dur-3) var(--ease-out) backwards;
+      animation-delay: calc(min(var(--i, 0), 8) * 28ms);
+    }
+
+    /* Search dialog: pops in, and out again (browsers that cannot transition
+       `display` get the same exit through data-closing, see main.js). */
+    .search-dialog {
+      opacity: 0;
+      scale: 0.96;
+      translate: 0 -0.75rem;
+      transition: opacity var(--dur-2) var(--ease-out), scale var(--dur-3) var(--ease-spring),
+        translate var(--dur-2) var(--ease-out), display var(--dur-2), overlay var(--dur-2);
+      transition-behavior: allow-discrete;
+      &::backdrop {
+        opacity: 0;
+        transition: opacity var(--dur-2), display var(--dur-2), overlay var(--dur-2);
+        transition-behavior: allow-discrete;
+      }
+    }
+    .search-dialog:is([open]):where(:not([data-closing])) {
+      opacity: 1;
+      scale: 1;
+      translate: 0;
+      &::backdrop { opacity: 1; }
+    }
+    @starting-style {
+      .search-dialog[open] { opacity: 0; scale: 0.96; translate: 0 -0.75rem; }
+      .search-dialog[open]::backdrop { opacity: 0; }
+    }
+
+    /* Decoration that keeps moving (home page, 404): those pages get a pause
+       control in the footer. */
+    :root:not([data-motion="off"]) {
+      & .avatar-ring::before { animation: spin 48s linear infinite; }
+      & .not-found-code { animation: float 5s var(--ease-in-out) infinite; }
+    }
+
+    /* Material ripple: pressing a control sends a wash out from the pointer
+       (main.js adds the element; it removes itself when the animation ends). */
+    :is(.button, .tool, .tag, .hit, .social-link, .post-nav-link, .site-nav a, .copy-button) { position: relative; }
+    :is(.button, .tool, .tag, .hit, .social-link, .post-nav-link, .site-nav a, .copy-button, .card, .to-top) { overflow: clip; }
+    .ripple {
+      position: absolute;
+      inset-block-start: var(--ry);
+      inset-inline-start: var(--rx);
+      inline-size: var(--rs);
+      block-size: var(--rs);
+      margin: calc(var(--rs) / -2) 0 0 calc(var(--rs) / -2);
+      border-radius: 50%;
+      background: currentColor;
+      pointer-events: none;
+      animation: ripple 650ms var(--ease-out) forwards;
+    }
+
+    /* Scroll-driven: items rise into place as they enter the viewport and the
+       hero sinks away. */
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      .reveal, .prose :is(.figure, .code-block) {
+        animation: reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 9rem;
+      }
+      /* Fading is kept off wrappers of glass cards: an ancestor's opacity would
+         cut their backdrop blur off for the duration. */
+      li.reveal:has(> .row), .tag-cloud.reveal, .publications > .reveal, .prose :is(.figure, .code-block) { --reveal-from: 0; }
+      .hero {
+        animation: hero-away linear both;
+        animation-timeline: view();
+        animation-range: exit 0% exit 100%;
+      }
+    }
+
+    /* View transitions */
+    main { view-transition-name: main; }
+    ::view-transition-old(main) { animation: vt-out var(--dur-2) var(--ease-in-out) both; }
+    ::view-transition-new(main) { animation: vt-in var(--dur-3) var(--ease-out) both; }
+    ::view-transition-group(*) { animation-duration: var(--dur-3); animation-timing-function: var(--ease-out); }
+
+    /* Same-document transitions (theme switch, image zoom) run alone: every
+       other named element is folded back into the page snapshot. */
+    :root.vt-solo * { view-transition-name: none !important; }
+    :root.theme-switching::view-transition-old(root) {
+      animation: none;
+      mix-blend-mode: normal;
+    }
+    :root.theme-switching::view-transition-new(root) {
+      animation: theme-reveal var(--dur-4) var(--ease-in-out) both;
+      mix-blend-mode: normal;
+    }
+  }
+}

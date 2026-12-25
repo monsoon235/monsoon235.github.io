@@ -1,0 +1,16 @@
+{{ define "main" }}
+{{- $posts := partial "func/term-pages.html" . }}
+{{- $pager := .Paginate $posts }}
+<header class="page-head" id="lead">
+  <span class="page-icon enter" style="--i: 0">{{ partial "icon.html" "hash" }}</span>
+  <p class="page-eyebrow enter" style="--i: 0"><a href="{{ .Parent.RelPermalink }}">{{ partial "icon.html" "tag" }}{{ .Parent.Title }}</a></p>
+  <h1 class="page-title enter" style="--i: 1">{{ .Title }}</h1>
+  <p class="page-sub enter" style="--i: 2">{{ i18n "posts_count" (len $posts) }}</p>
+</header>
+<ul class="card-list" role="list">
+  {{- range $i, $p := $pager.Pages }}
+  <li class="reveal" style="--i: {{ $i }}">{{ partial "post-card.html" (dict "page" $p "level" 2) }}</li>
+  {{- end }}
+</ul>
+{{ partial "pagination.html" $pager }}
+{{ end }}

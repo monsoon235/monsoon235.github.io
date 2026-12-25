@@ -1,0 +1,18 @@
+{{- /* Context: dict "page" "level" (heading level). The whole card is clickable
+       through the title link's stretched ::after; tag links sit above it. */ -}}
+{{- $p := .page -}}
+{{- $h := printf "h%d" (.level | default 3) -}}
+{{- $foreign := ne $p.Lang site.Language.Lang -}}
+<article class="card glass"{{ if $foreign }} lang="{{ $p.Language.Locale | default $p.Lang }}"{{ end }}>
+  <div class="card-meta">
+    <time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ partial "icon.html" "calendar" }}{{ $p.Date.Format site.Params.dateFormat }}</time>
+    <span>{{ partial "icon.html" "clock" }}{{ i18n "reading_time" $p.ReadingTime }}</span>
+    {{- if $foreign }}<span class="badge">EN</span>{{ end }}
+  </div>
+  {{ printf "<%s class=\"card-title\" style=\"view-transition-name: %s\">" $h (partial "func/vt-name.html" $p) | safeHTML }}
+    <a class="card-link" href="{{ $p.RelPermalink }}">{{ $p.Title }}</a>
+  {{ printf "</%s>" $h | safeHTML }}
+  <p class="card-summary">{{ $p.Summary | plainify | htmlUnescape | truncate 150 }}</p>
+  {{ partial "post-tags.html" (dict "page" $p "limit" 4) }}
+  <span class="card-arrow" aria-hidden="true">{{ partial "icon.html" "arrow-right" }}</span>
+</article>

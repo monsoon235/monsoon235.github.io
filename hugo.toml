@@ -1,15 +1,17 @@
-# Hugo configuration — bilingual (English default at /, Chinese under /zh/)
+# SPDX-License-Identifier: LicenseRef-PerryLink-GPLNC-1.0
+# Licensed under GPLNC-1.0; see LICENSE, NOTICE and LICENSING.md.
+#
+# Hugo configuration — bilingual (English default at /, Chinese under /zh/).
+# The theme lives in this repo (layouts/, assets/, i18n/); there is no theme module.
 
 baseURL = "https://monsoon-cs.moe/"
 title = "Monsoon's Blog"
-theme = "PaperMod"
 
 defaultContentLanguage = "en"
 defaultContentLanguageInSubdir = false   # English at root, Chinese under /zh/
 hasCJKLanguage = true
 
-enableRobotsTXT = true
-enableInlineShortcodes = true
+enableRobotsTXT = false        # robots.txt is hand-written: static/robots.txt
 enableEmoji = true
 capitalizeListTitles = false   # keep tag/term names exactly as written (no auto Title-Case)
 
@@ -24,7 +26,7 @@ capitalizeListTitles = false   # keep tag/term names exactly as written (no auto
   tag = "tags"
   category = "categories"
 
-# PaperMod search needs a JSON index per language home.
+# JSON = search index per language home.
 # Atom = same RSS feed published at /atom.xml too (old Hexo URL, for compatibility),
 # alongside Hugo's default feed at /index.xml.
 [outputs]
@@ -42,37 +44,82 @@ capitalizeListTitles = false   # keep tag/term names exactly as written (no auto
 
 [markup]
   [markup.highlight]
-    lineNos = true
-    lineNumbersInTable = true
-    noClasses = false
-    style = "github"
+    noClasses = false   # colors come from assets/css (light and dark)
+    lineNos = false     # line numbers are drawn with CSS counters, so they are never copied
     tabWidth = 4
   [markup.goldmark.renderer]
     unsafe = true
+  [markup.goldmark.parser]
+    wrapStandAloneImageWithinParagraph = false
+    [markup.goldmark.parser.attribute]
+      block = true
+  # Leave TeX untouched for MathJax (loaded only on `math: true` pages).
   [markup.goldmark.extensions.passthrough]
     enable = true
     [markup.goldmark.extensions.passthrough.delimiters]
       block = [['$$', '$$'], ['\[', '\]']]
       inline = [['$', '$'], ['\(', '\)']]
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 3
 
 [params]
-  env = "production"
   mainSections = ["posts"]
-  disableSpecial1stPost = true             # first post on home looks like the rest
-  description = "Monsoon's Blog — computer science"
-  author = "Monsoon"
-  DateFormat = "2006-01-02"
-  defaultTheme = "auto"
-  ShowReadingTime = true
-  ShowShareButtons = false
-  ShowPostNavLinks = true
-  ShowBreadCrumbs = true
-  ShowCodeCopyButtons = true
-  ShowToc = true
-  TocOpen = false
-  ShowRssButtonInSectionTermList = true
-  ShowFullTextinRSS = true
-  displayFullLangName = true               # show "English" / "中文" in the switcher
+  author = "Monsoon"                       # nickname, used as the site brand
+  realName = "Jiahuan (Julian) Yu"         # shown with the nickname; used in copyright lines
+  publicationName = "Jiahuan Yu"           # set in bold in publication author lists
+  avatar = "img/avatar.jpg"                # under assets/
+  repo = "https://github.com/monsoon235/monsoon235.github.io"
+  homeTags = 14                            # tags on the home page
+  mathjaxVersion = "3.2.2"
+  # sha384 of https://cdn.jsdelivr.net/npm/mathjax@<version>/es5/tex-mml-chtml.js
+  mathjaxIntegrity = "sha384-Wuix6BuhrWbjDBs24bXrjf4ZQ5aFeFWBuKkFekO2t8xFU0iNaLQfp2K6/1Nxveei"
+
+  # Licensing. Posts carry their own licence; everything else in the repository
+  # except README.md is under the code licence. The texts live in LICENSE and
+  # LICENSES/, and are published under /licenses/ (see [module] below).
+  [params.license]
+    since = 2023
+    [params.license.posts]
+      name = "BY-NC-SA-NOCLAUDE 1.0"
+      url = "licenses/BY-NC-SA-NOCLAUDE-1.0.txt"
+      urlZh = "licenses/BY-NC-SA-NOCLAUDE-1.0.zh-CN.txt"
+    [params.license.code]
+      name = "GPLNC-1.0"
+      url = "licenses/LICENSE.txt"
+
+  # Shown on the home page and in the footer. `icon` is a name in layouts/_partials/icon.html.
+  [[params.social]]
+    name = "GitHub"
+    icon = "github"
+    url = "https://github.com/monsoon235"
+  [[params.social]]
+    name = "Google Scholar"
+    icon = "scholar"
+    url = "https://scholar.google.com/citations?user=FaKLpb8AAAAJ"
+  [[params.social]]
+    name = "Telegram"
+    icon = "telegram"
+    url = "https://t.me/monsoon235"
+  [[params.social]]
+    name = "Email"
+    icon = "mail"
+    url = "mailto:yjh.cs.1998@gmail.com"
+
+# Publish the licence texts with the site, next to the usual static files.
+[module]
+  [[module.mounts]]
+    source = "static"
+    target = "static"
+  [[module.mounts]]
+    source = "LICENSES"
+    target = "static/licenses"
+  [[module.mounts]]
+    source = "LICENSE"
+    target = "static/licenses/LICENSE.txt"
+  [[module.mounts]]
+    source = "NOTICE"
+    target = "static/licenses/NOTICE.txt"
 
 [languages]
   [languages.en]
@@ -80,43 +127,67 @@ capitalizeListTitles = false   # keep tag/term names exactly as written (no auto
     locale = "en"
     weight = 1
     title = "Monsoon's Blog"
+    [languages.en.params]
+      description = "Monsoon's Blog — notes on machine learning systems, Linux and networking."
+      tagline = "PhD student @ UIUC · Machine Learning Systems"
+      dateFormat = "2006-01-02"
     [languages.en.menus]
       [[languages.en.menus.main]]
-        name = "About"
-        url = "/about/"
+        name = "Posts"
+        url = "/posts/"
         weight = 10
+        [languages.en.menus.main.params]
+          icon = "pen"
       [[languages.en.menus.main]]
         name = "Archive"
         url = "/archives/"
         weight = 20
+        [languages.en.menus.main.params]
+          icon = "archive"
       [[languages.en.menus.main]]
         name = "Tags"
         url = "/tags/"
         weight = 30
+        [languages.en.menus.main.params]
+          icon = "tag"
       [[languages.en.menus.main]]
-        name = "Search"
-        url = "/search/"
+        name = "About"
+        url = "/about/"
         weight = 40
+        [languages.en.menus.main.params]
+          icon = "user"
 
   [languages.zh]
     label = "中文"
     locale = "zh-CN"
     weight = 2
     title = "Monsoon's Blog"
+    [languages.zh.params]
+      description = "Monsoon 的博客 —— 机器学习系统、Linux 与网络笔记。"
+      tagline = "UIUC 博士生 · 机器学习系统"
+      dateFormat = "2006-01-02"
     [languages.zh.menus]
       [[languages.zh.menus.main]]
-        name = "关于"
-        url = "/about/"            # About is English-only
+        name = "文章"
+        url = "/zh/posts/"
         weight = 10
+        [languages.zh.menus.main.params]
+          icon = "pen"
       [[languages.zh.menus.main]]
         name = "归档"
         url = "/zh/archives/"
         weight = 20
+        [languages.zh.menus.main.params]
+          icon = "archive"
       [[languages.zh.menus.main]]
         name = "标签"
         url = "/zh/tags/"
         weight = 30
+        [languages.zh.menus.main.params]
+          icon = "tag"
       [[languages.zh.menus.main]]
-        name = "搜索"
-        url = "/zh/search/"
+        name = "关于"
+        url = "/about/"            # About is English-only
         weight = 40
+        [languages.zh.menus.main.params]
+          icon = "user"

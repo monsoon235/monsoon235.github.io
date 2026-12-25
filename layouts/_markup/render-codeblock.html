@@ -1,0 +1,18 @@
+{{- /* Code block with a language label and a copy button. The button uses an
+       invoker command (`--copy`) aimed at the <code> element; main.js handles it.
+       Line numbers are CSS counters, so they are never selected or copied. */ -}}
+{{- $lang := .Type | default "text" -}}
+{{- $id := printf "code-%d" .Ordinal -}}
+{{- $result := transform.HighlightCodeBlock . -}}
+<div class="code-block">
+  <div class="code-bar">
+    <span class="code-lang">{{ $lang }}</span>
+    <span class="copy">
+      <button type="button" class="copy-button" command="--copy" commandfor="{{ $id }}" aria-label="{{ i18n "copy_code" }} {{ add .Ordinal 1 }}" data-t-copied="{{ i18n "copied" }}" data-t-failed="{{ i18n "copy_failed" }}">
+        {{- partial "icon.html" "copy" }}{{ partial "icon.html" "check" -}}
+      </button>
+      <span class="tip" role="status"></span>
+    </span>
+  </div>
+  <pre class="chroma" tabindex="0"><code id="{{ $id }}" class="language-{{ $lang }}" data-lang="{{ $lang }}">{{ $result.Inner }}</code></pre>
+</div>

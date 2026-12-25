@@ -1,0 +1,270 @@
+@layer layout {
+  main {
+    flex: 1;
+    box-sizing: border-box;
+    inline-size: min(100% - 2 * var(--gutter), var(--page-wide));
+    margin-inline: auto;
+    padding-block: clamp(1.5rem, 1rem + 3vw, 3.5rem) 4rem;
+  }
+
+  /* ---------- Header: three floating islands ---------- */
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 20;
+    padding-block: 0.75rem;
+    /* Clicks fall through the gaps between islands. */
+    pointer-events: none;
+  }
+  /* Progressive blur: content scrolling under the header dissolves instead of
+     colliding with the islands. Invisible while nothing is behind it. */
+  .site-header::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -1.25rem;
+    z-index: -1;
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    mask-image: linear-gradient(to bottom, black 45%, transparent);
+    pointer-events: none;
+  }
+  .header-inner {
+    box-sizing: border-box;
+    inline-size: min(100% - 2 * var(--gutter), var(--page-wide));
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .island {
+    pointer-events: auto;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    min-block-size: 2.75rem;
+    padding: 0.25rem;
+    border-radius: var(--radius-pill);
+    /* Denser than a card: text scrolls right underneath these. */
+    background: var(--glass-strong);
+    -webkit-backdrop-filter: blur(22px) saturate(1.7);
+    backdrop-filter: blur(22px) saturate(1.7);
+  }
+
+  .brand {
+    gap: 0.55rem;
+    padding-inline: 0.3rem 0.95rem;
+    color: var(--text);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    text-decoration: none;
+  }
+  .brand-avatar {
+    inline-size: 2rem;
+    block-size: 2rem;
+    border-radius: 50%;
+  }
+
+  .site-nav ul {
+    display: flex;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .site-nav a {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-block-size: 2.25rem;
+    box-sizing: border-box;
+    padding: 0.3rem 0.9rem;
+    border-radius: var(--radius-pill);
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    &:hover { color: var(--text); background: var(--hover); }
+    /* Current section: a tonal pill behind the label (shape, not colour alone). */
+    &[aria-current] { color: var(--on-secondary-container); background: var(--secondary-container); }
+  }
+  @media (forced-colors: active) {
+    .site-nav a[aria-current] { outline: 2px solid LinkText; outline-offset: -2px; }
+  }
+
+  .tools { gap: 0.125rem; }
+  .tool {
+    display: grid;
+    place-items: center;
+    grid-auto-flow: column;
+    gap: 0.25rem;
+    box-sizing: border-box;
+    min-inline-size: 2.25rem;
+    min-block-size: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--muted);
+    text-decoration: none;
+    &:hover { color: var(--text); background: var(--hover); }
+  }
+  .lang-switch { padding-inline: 0.55rem; }
+  .lang-code { font-size: 0.8125rem; font-weight: 700; }
+
+  /* Wide screens: text-only navigation in the header. */
+  @media (width >= 44rem) {
+    .site-nav .icon { display: none; }
+  }
+  /* Narrow screens: the navigation island becomes a bottom tab bar. */
+  @media (width < 44rem) {
+    .site-nav {
+      position: fixed;
+      inset-inline: 0;
+      inset-block-end: max(0.75rem, env(safe-area-inset-bottom));
+      z-index: 20;
+      inline-size: fit-content;
+      max-inline-size: calc(100% - 1.5rem);
+      margin-inline: auto;
+      border-radius: 1.4rem;
+    }
+    /* Material navigation bar: the pill sits behind the icon, the label below it. */
+    .site-nav a {
+      flex-direction: column;
+      gap: 0.15rem;
+      min-inline-size: 4rem;
+      padding: 0.3rem 0.2rem;
+      border-radius: 1.1rem;
+      font-size: 0.6875rem;
+      &:hover, &[aria-current] { background: none; }
+      &[aria-current] { color: var(--text); }
+    }
+    .site-nav .icon {
+      box-sizing: content-box;
+      inline-size: 1.35rem;
+      block-size: 1.35rem;
+      padding: 0.2rem 1.1rem;
+      border-radius: var(--radius-pill);
+    }
+    .site-nav a:hover .icon { background: var(--hover); }
+    .site-nav a[aria-current] .icon { background: var(--secondary-container); color: var(--on-secondary-container); }
+    body { padding-block-end: 5rem; }
+  }
+
+  /* ---------- Footer ---------- */
+  .site-footer {
+    padding: 2rem var(--gutter) 2.5rem;
+    color: var(--muted);
+    font-size: var(--step--1);
+    text-align: center;
+  }
+  .footer-inner {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    max-inline-size: var(--page-wide);
+    margin-inline: auto;
+    padding-block-start: 1.5rem;
+    border-block-start: 1px solid var(--line);
+  }
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    & a, & button {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-block-size: 1.75rem;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      font-size: inherit;
+      text-decoration: none;
+      &:hover { color: var(--text); }
+    }
+    & [data-when] { display: inline-flex; align-items: center; gap: 0.35rem; }
+  }
+
+  /* ---------- Page scaffolding ---------- */
+  .hero {
+    display: grid;
+    justify-items: center;
+    gap: 0.9rem;
+    align-content: center;
+    min-block-size: min(34rem, 60dvb);
+    padding-block: clamp(1rem, 4vw, 3.5rem) clamp(2rem, 5vw, 3.5rem);
+    text-align: center;
+  }
+  .section { margin-block-start: clamp(2rem, 5vw, 3.5rem); }
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    margin-block-end: 1.1rem;
+    & h2 { display: flex; align-items: center; gap: 0.6rem; font-size: var(--step-2); font-weight: 650; }
+  }
+  .page-head {
+    display: grid;
+    gap: 0.4rem;
+    max-inline-size: var(--page);
+    margin: 0 auto clamp(1.5rem, 4vw, 2.5rem);
+  }
+  .card-list {
+    display: grid;
+    gap: 1rem;
+    max-inline-size: var(--page);
+    margin-inline: auto;
+  }
+  .timeline, .search-page, .pagination, .not-found {
+    max-inline-size: var(--page);
+    margin-inline: auto;
+  }
+
+  /* ---------- Post ---------- */
+  .post-head {
+    display: grid;
+    gap: 0.9rem;
+    max-inline-size: var(--page);
+    margin: 0 auto clamp(1.5rem, 4vw, 2.5rem);
+  }
+  .post-layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--page));
+    justify-content: center;
+    gap: 1.5rem;
+  }
+  .toc-side { display: none; }
+  .post-foot {
+    display: grid;
+    gap: 1.5rem;
+    max-inline-size: var(--page);
+    margin: 3rem auto 0;
+  }
+  /* Wide screens with a table of contents: article + sticky sidebar. */
+  @media (width >= 72rem) {
+    .has-toc {
+      & .post-head, & .post-foot { max-inline-size: calc(var(--page) + 18rem); }
+      & .post-layout { grid-template-columns: minmax(0, var(--page)) 15.5rem; gap: 2.5rem; }
+      & .toc-inline { display: none; }
+      & .toc-side {
+        display: block;
+        position: sticky;
+        inset-block-start: 5.5rem;
+        align-self: start;
+        max-block-size: calc(100dvb - 7.5rem);
+        overflow: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+      }
+    }
+  }
+}
