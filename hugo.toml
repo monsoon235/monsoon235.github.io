@@ -66,6 +66,7 @@ capitalizeListTitles = false   # keep tag/term names exactly as written (no auto
 [params]
   mainSections = ["posts"]
   author = "Monsoon"                       # nickname, used as the site brand
+  tagline = "PhD student @ UIUC · Machine Learning Systems"   # home page, same in both languages
   realName = "Jiahuan (Julian) Yu"         # shown with the nickname; used in copyright lines
   publicationName = "Jiahuan Yu"           # set in bold in publication author lists
   avatar = "img/avatar.jpg"                # under assets/
@@ -129,7 +130,6 @@ capitalizeListTitles = false   # keep tag/term names exactly as written (no auto
     title = "Monsoon's Blog"
     [languages.en.params]
       description = "Monsoon's Blog — notes on machine learning systems, Linux and networking."
-      tagline = "PhD student @ UIUC · Machine Learning Systems"
       dateFormat = "2006-01-02"
     [languages.en.menus]
       [[languages.en.menus.main]]
@@ -164,7 +164,6 @@ capitalizeListTitles = false   # keep tag/term names exactly as written (no auto
     title = "Monsoon's Blog"
     [languages.zh.params]
       description = "Monsoon 的博客 —— 机器学习系统、Linux 与网络笔记。"
-      tagline = "UIUC 博士生 · 机器学习系统"
       dateFormat = "2006-01-02"
     [languages.zh.menus]
       [[languages.zh.menus.main]]
