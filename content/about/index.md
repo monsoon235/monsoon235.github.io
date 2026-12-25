@@ -2,6 +2,7 @@
 title: About Me
 date: 2023-06-19
 lastmod: 2026-01-28
+allowAI: true   # the one page AI tools may read: see LICENSING.md and static/robots.txt
 ---
 
 I'm a 2nd-year PhD student of University at Illinois Urbana-Champaign (UIUC) since Aug 2024.

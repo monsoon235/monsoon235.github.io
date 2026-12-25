@@ -30,4 +30,4 @@ Every pushed branch is built as a check. A push to `main` also publishes the res
 
 ## Licensing
 
-Posts and code are under two different source-available licenses, both of which exclude Anthropic and Claude; see [LICENSING.md](LICENSING.md). This README is exempt from both.
+Posts and code are under two different source-available licenses, both of which exclude Anthropic and Claude; see [LICENSING.md](LICENSING.md). The About page and this README are exempt from both.

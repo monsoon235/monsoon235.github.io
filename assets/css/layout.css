@@ -168,6 +168,11 @@
     padding-block-start: 1.5rem;
     border-block-start: 1px solid var(--line);
   }
+  .footer-ai {
+    max-inline-size: 46rem;
+    text-wrap: balance;
+    & .icon { margin-inline-end: 0.4rem; vertical-align: -0.15em; }
+  }
   .footer-links {
     display: flex;
     flex-wrap: wrap;

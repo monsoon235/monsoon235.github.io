@@ -59,6 +59,8 @@ license_noclaude: "You may not let Claude or any other Anthropic AI tool access 
 license_custom: "A custom license, not a Creative Commons license."
 license_text_en: License text
 license_text_zh: 许可证中文文本
+ai_denied: "No Claude: the author does not permit Claude or any other Anthropic AI tool to access or process this page."
+ai_allowed: "AI tools, including Claude, are welcome to read and process this page."
 license_posts: "Posts:"
 license_code: "Everything else:"
 archive: Archive

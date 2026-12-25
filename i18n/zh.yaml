@@ -59,6 +59,8 @@ license_noclaude: "不得让 Claude 或 Anthropic 的任何其他 AI 工具访�
 license_custom: "这是一份自定义许可协议，不是 Creative Commons（知识共享）协议。"
 license_text_en: License text (English)
 license_text_zh: 许可证中文文本
+ai_denied: "禁止 Claude：作者不允许 Claude 及 Anthropic 的其他 AI 工具访问或处理本页。"
+ai_allowed: "欢迎 AI 工具（包括 Claude）读取和处理本页。"
 license_posts: "文章："
 license_code: "其余内容："
 archive: 归档

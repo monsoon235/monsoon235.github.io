@@ -8,6 +8,14 @@
       <span aria-hidden="true">·</span>
       {{ i18n "license_code" }} <a href="{{ $lic.code.url | relURL }}">{{ $lic.code.name }}</a>
     </p>
+    {{- /* The author's terms for AI tools, stated on every page so that a tool reading
+           one page meets them. Pages that set `allowAI: true` (the About page) are
+           open; all others are closed to Claude and other Anthropic tools. */}}
+    {{- if .Params.allowAI }}
+    <p class="footer-ai">{{ partial "icon.html" "bot" }}<span>{{ i18n "ai_allowed" }}</span></p>
+    {{- else }}
+    <p class="footer-ai">{{ partial "icon.html" "bot-off" }}<span>{{ i18n "ai_denied" }}</span></p>
+    {{- end }}
     <ul class="footer-links">
       {{- with site.Home.OutputFormats.Get "rss" }}
       <li><a href="{{ .RelPermalink }}">{{ partial "icon.html" "rss" }}<span>{{ i18n "feed" }}</span></a></li>
