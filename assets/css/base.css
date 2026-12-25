@@ -30,6 +30,15 @@
   }
 
   :where(p, li, blockquote, figcaption, dd) { text-wrap: pretty; }
+
+  /* Chinese next to Latin letters and digits. The space between them comes from
+     the Latin font and looks cramped beside full-width glyphs, so Chinese text
+     gets a little more word spacing; where the source has no space at all, the
+     browser adds a small gap itself. Code keeps its exact column widths. */
+  html { text-autospace: normal; }
+  :where(html, [lang]):lang(zh) { word-spacing: 0.06em; }
+  :where([lang]):lang(en) { word-spacing: normal; }
+  pre, code, kbd, samp { word-spacing: normal; text-autospace: no-autospace; }
   :where(p) { margin: 0; }
   :where(ul, ol)[role="list"] { margin: 0; padding: 0; list-style: none; }
 
