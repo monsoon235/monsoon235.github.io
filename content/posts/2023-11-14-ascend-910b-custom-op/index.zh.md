@@ -7,6 +7,10 @@ tags:
   - pytorch
   - ascend
   - machine-learning
+# Written in Chinese only: shown as it is on the English site too.
+sites:
+  matrix:
+    languages: "**"
 ---
 
 ## 环境
